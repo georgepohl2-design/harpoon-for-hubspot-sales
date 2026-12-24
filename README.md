@@ -12,6 +12,8 @@
 
 **Free.** A Chrome extension that reads from HubSpot (or works with no CRM at all), for a whole sales team or for one rep hunting their own whales. **[Try the demo in your browser →](https://georgepohl2-design.github.io/harpoon-for-hubspot-sales/board.html)** (made-up companies, nothing to install).
 
+🚀 **Coming soon to the Chrome Web Store.** Until then, [install it yourself in about 5 minutes](#install-it-no-coding-needed-about-5-minutes).
+
 ---
 
 ## The problem
@@ -70,7 +72,7 @@ On each tile: ✉️ emails, 📞 calls and 🤝 meetings logged, the deal stage
 - **Hover a tile** for the detail: emails, calls, meetings, last touch, owner, deal value, lifecycle stage, a deal-stage progress strip, and the latest touches from HubSpot.
 - **Click a tile** to open that company in HubSpot.
 - **🧭 Ship's log:** the newest emails, calls and meetings across all your target accounts.
-- **Ranked by priority:** every whale has a number, and #1 is the one you want most. You can see the ranking without reading a number: #1 gets the biggest tile and a 🐋 Top whale badge, the top row is a touch bigger than the second, and the second a touch bigger than the rest. Drag a tile to re-rank, or type a new number in list view. Or sort A–Z.
+- **Ranked by priority:** every whale has a number, and #1 is the one you want most. You can see the ranking without reading a number: #1 gets the biggest tile and a 🐋 Moby Dick badge (your Moby Dick: the one you most want to land), the top row is a touch bigger than the second, and the second a touch bigger than the rest. Drag a tile to re-rank, or type a new number in list view. Or sort A–Z.
 - Stats across the top: how many whales you're hunting, won and contacted percentages, open pipeline, won revenue. Hover a colour on the whales bar to count them: 🎯 harpooned (won), 🔭 being hunted (being contacted), 👀 not spotted yet (not contacted) and 🌊 lost at sea (not linked to HubSpot).
 - Filter by colour, 🔥 or 🥶, search, or switch to a list view.
 - **What changed:** the red number on the toolbar whale is how many whales have changed since you last looked. Each one gets a tag on its tile: **🏆 Deal won!**, **👋 First contact**, **🔥 Heating up**, **🥶 Getting cold** or **Moved to Proposal** (whatever the new deal stage is). The hover card says what it was before. A won deal gets the full celebration: a harpoon strikes the tile and the confetti flies. Hover the tile and it's marked as seen, or press **Mark all seen**. Harpoon checks HubSpot once an hour while Chrome is open, and doesn't count whales you've just added.
@@ -89,23 +91,7 @@ Paste company names or websites (most important first), upload a CSV (a `Company
 
 Press **Share** to see a preview, copy it into an email or Teams, send it now, or set it to go out automatically **every weekday morning** or **every Monday**. The Monday one looks like this:
 
-```
-🐋 Ahoy crew! Whales to hunt: 8
-🟢 2 won / 🟠 4 being contacted / 🔴 2 not contacted so far
-🔥 Hot: Whale C
-🥶 Getting cold: Whale H
-
-Who's doing what
-• Jess R.: working 2 · biggest: Whale C, £40k in Demo booked
-• Priya N.: working 2 · biggest: Moby Dick, £61k in Negotiation
-• Tom B.: won 1, 1 not contacted yet
-• Sam K.: won 1
-• 😱 No owner: Whale E
-
-🎯 Next to hunt: #4 Whale D. Owned but never contacted. @Tom B. time to make first contact.
-
-Open the target account list in Harpoon →
-```
+![The Harpoon message in Slack, with a colour bar for each part](docs/slack.png)
 
 In **Just me** mode it says "Ahoy Captain! Your whales to hunt", adds your open pipeline and what you've won, and skips "Who's doing what" and the @-mentions.
 
@@ -138,7 +124,7 @@ Press **📺 Big screen** for TV mode: full screen, big text, no buttons, refres
 
 ## Install it (no coding needed, about 5 minutes)
 
-It's not on the Chrome Web Store yet, so you load it yourself. It's easier than it sounds.
+🚀 **Coming soon to the Chrome Web Store.** Until then, you load it yourself. It's easier than it sounds.
 
 1. **Download it.** On this page, click the green **Code** button, then **Download ZIP**.
 2. **Unzip it.** Double-click the downloaded file. You'll get a folder called `harpoon-for-hubspot-sales-main`.
@@ -146,7 +132,7 @@ It's not on the Chrome Web Store yet, so you load it yourself. It's easier than 
 4. **Turn on Developer mode** with the switch in the top-right corner.
 5. **Click "Load unpacked"** (top left) and choose the `harpoon-for-hubspot-sales-main` folder.
 6. **Pin the whale.** Click the puzzle-piece icon next to the address bar, then the pin next to **Harpoon**.
-7. **Click the whale.** The board opens in demo mode with 8 made-up whales (Moby Dick leads the pod), plus three welcome steps to get you set up: connect HubSpot, add your whales, set up Slack. Have a play.
+7. **Click the whale.** The board opens in demo mode with 8 made-up whales, Whale A to Whale H, plus three welcome steps to get you set up: connect HubSpot, add your whales, set up Slack. Have a play.
 
 To update later, download the ZIP again, replace the folder, and press ↻ on the Harpoon card in `chrome://extensions`.
 
@@ -156,27 +142,38 @@ Harpoon only ever **reads** from HubSpot. It never creates, changes or deletes a
 
 You'll need to be a HubSpot **Super Admin** to make the key. Not an admin (most SDRs and AEs aren't)? Send your admin these steps: it takes them 5 minutes, and the key can only read. Try it on a test account first if you like: a free HubSpot account with a few made-up companies works fine.
 
-1. In HubSpot, open **Settings** (the cog) → **Integrations** → **Private Apps**. In some newer accounts it's under **Development → Legacy apps**.
-2. Create a private app called **Harpoon**.
-3. On the **Scopes** tab, tick these four, all **Read**:
+1. In HubSpot, open **Settings** (the cog) → **Integrations** → **Service Keys**. Not there? Try **Development** → **Keys** → **Service keys**.
+2. Press **Create service key** and call it **Harpoon**.
+3. Press **Add new scope** and tick these four, all **Read**:
    - `crm.objects.companies.read`
    - `crm.objects.deals.read`
    - `crm.objects.owners.read`
    - `crm.objects.contacts.read` (HubSpot uses this one to unlock emails, calls and meetings)
-4. Create the app and copy its **access token**.
-5. In Harpoon, open **⚙️ Settings**, paste the token and press **Test & connect**. It shows a ✅ or ❌ for companies, deals, owners, and emails, calls and meetings, so you can see if a scope is missing.
+4. Press **Create** and copy the key. (Already have a HubSpot private app? Its access token works too.)
+5. In Harpoon, open **⚙️ Settings**, paste the key and press **Test & connect**. It shows a ✅ or ❌ for companies, deals, owners, and emails, calls and meetings, so you can see if a scope is missing.
 6. Press **+ Add accounts** and load your whales.
 
-HubSpot sometimes moves these menus around. If a step doesn't match what you see, search HubSpot's help for "private apps".
+HubSpot sometimes moves these menus around. If a step doesn't match what you see, search HubSpot's help for "service keys".
 
-## Connect Slack (about 3 minutes)
+## Connect Slack (a few clicks)
 
-1. Go to **api.slack.com/apps** → **Create New App** → **From scratch**. Call it **Harpoon** and pick your workspace.
-2. Open **Incoming Webhooks**, switch it on, and click **Add New Webhook to Workspace**.
-3. Pick the channel (for example `#target-accounts`) and click **Allow**.
-4. Copy the webhook link (it starts with `https://hooks.slack.com/`).
-5. In Harpoon, open **⚙️ Settings**, paste it and press **Save & send test message**.
-6. Press **Share** and choose when it goes out automatically.
+1. Press **Add to Slack** in the welcome steps (or in **⚙️ Settings**).
+2. Slack opens. Pick the channel and press **Allow**.
+3. Done. Harpoon says ahoy in the channel, and sends the crew an update every Monday. Press **Share** to change the day or time.
+
+Harpoon can only post in the channel you pick. It can't read your messages. If your company only lets admins add Slack apps, Slack will offer to send them a request.
+
+<details>
+<summary>Button not working? Use a webhook link instead (about 3 minutes)</summary>
+
+1. Go to **api.slack.com/apps**, click **Create an App** (or **Create New App**) and choose **Pick features**. Call it **Harpoon** and pick your workspace.
+2. Skip the next two steps with **Continue**, then click **Create** and **Create Anyway**. Harpoon needs no extra permissions.
+3. Open **Incoming Webhooks**, switch it on, and click **Add New Webhook**.
+4. Pick the channel (for example `#target-accounts`) and click **Allow**.
+5. Copy the webhook link (it starts with `https://hooks.slack.com/`).
+6. In Harpoon, open **⚙️ Settings**, open **Button not working?** under Connect Slack, paste it and press **Save & send test message**.
+
+</details>
 
 **To really @-mention people:** in Slack, click a person's name → **⋮** → **Copy member ID**, and paste it next to their name in Settings. Without it, Harpoon just writes their name.
 

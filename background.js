@@ -6,11 +6,11 @@
 //  - handles "Open the target account list in Harpoon" links from Slack
 
 import * as store from './lib/store.js';
-import { nextDue, buildRundown, rundownToSlack, trackChanges, stateOf } from './lib/model.js';
+import { nextDue, buildRundown, rundownToSlack, helloSlack, trackChanges, stateOf } from './lib/model.js';
 import { demoAccounts, demoWatch } from './lib/demo.js';
 import { manualAccounts } from './lib/manual.js';
 import * as hubspot from './lib/hubspot.js';
-import { sendSlack } from './lib/slack.js';
+import { sendSlack, finishSlackSignIn } from './lib/slack.js';
 
 const BOARD = chrome.runtime.getURL('board.html');
 const ALARM = 'harpoon-notify';
@@ -62,6 +62,10 @@ async function currentAccounts(settings) {
   return { accounts: demoAccounts(demo), demo: true };
 }
 
+// One message per slot: if the alarm and the catch-up both wake up when Chrome opens, they share the same send.
+let sending = null;
+const sendOnce = () => (sending ||= sendScheduled().finally(() => { sending = null; }));
+
 async function sendScheduled() {
   const settings = await store.loadSettings();
   if (!settings.webhook || settings.schedule.freq === 'off') return;
@@ -93,8 +97,8 @@ async function reschedule() {
 // If Chrome was closed when a notification was due, send it as soon as Chrome opens again.
 async function catchUp() {
   const { notify = {} } = await store.get('notify');
-  if (notify.nextDue && Date.now() > notify.nextDue + 60000 && !(notify.lastSent > notify.nextDue)) {
-    try { await sendScheduled(); } catch (e) { await store.set({ notify: { ...notify, lastError: String(e.message || e), lastErrorAt: Date.now() } }); }
+  if (notify.nextDue && Date.now() > notify.nextDue && !(notify.lastSent >= notify.nextDue)) {
+    try { await sendOnce(); } catch (e) { await store.set({ notify: { ...notify, lastError: String(e.message || e), lastErrorAt: Date.now() } }); }
   }
   await reschedule();
 }
@@ -102,7 +106,9 @@ async function catchUp() {
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === WATCH) { await watchCheck(); return; }
   if (alarm.name !== ALARM) return;
-  try { await sendScheduled(); }
+  const { notify: before = {} } = await store.get('notify');
+  if (before.lastSent >= alarm.scheduledTime) return; // the catch-up already sent this one
+  try { await sendOnce(); }
   catch (e) {
     const { notify = {} } = await store.get('notify');
     await store.set({ notify: { ...notify, lastError: String(e.message || e), lastErrorAt: Date.now() } });
@@ -111,18 +117,32 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 });
 
 chrome.runtime.onStartup.addListener(async () => { startWatch(); await badgeFromStore(); await catchUp(); });
-chrome.runtime.onInstalled.addListener(async () => {
-  await reschedule();
+chrome.runtime.onInstalled.addListener(async () => { // also runs after a Chrome or Harpoon update
+  await catchUp(); // sends a message missed while Chrome was closed, then sets the next one
   startWatch();
   await badgeFromStore();
 });
+
+// Back from "Add to Slack": save the channel, say hello in it, and start the schedule. The board hears about it through 'slackLink'.
+async function slackAnswer(msg) {
+  try {
+    const link = await finishSlackSignIn(msg);
+    const { settings = {} } = await store.get('settings');
+    await store.set({ settings: { ...settings, ...link, slackSkipped: false } });
+    await reschedule();
+    let warn = '';
+    try { await sendSlack(link.webhook, helloSlack()); } catch (e) { warn = e.message; }
+    await store.set({ slackLink: { at: Date.now(), ok: true, warn } });
+  } catch (e) {
+    await store.set({ slackLink: { at: Date.now(), ok: false, error: e.message } });
+  }
+}
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!msg || !msg.type) return;
   if (msg.type === 'reschedule') { reschedule().then(() => reply({ ok: true })); return true; }
   if (msg.type === 'badge') { setBadge(msg.count || 0).then(() => reply({ ok: true })); return true; }
-  if (msg.type === 'open-board') {
-    openBoard().then(() => { if (sender.tab && sender.tab.id >= 0) chrome.tabs.remove(sender.tab.id); reply({ ok: true }); });
-    return true;
-  }
+  const done = () => { if (sender.tab && sender.tab.id >= 0) chrome.tabs.remove(sender.tab.id); reply({ ok: true }); };
+  if (msg.type === 'open-board') { openBoard().then(done); return true; }
+  if (msg.type === 'slack-answer') { slackAnswer(msg).then(openBoard).then(done); return true; }
 });

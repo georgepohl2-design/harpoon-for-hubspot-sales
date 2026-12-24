@@ -44,13 +44,17 @@
   <div class="empty" id="empty" hidden></div>
   <div class="count" id="count"></div>
 
+  <div class="deck">
   <section class="shiplog" id="shiplog" aria-label="Ship's log"></section>
+  <div class="deck-side">
   <p class="legend" id="legend"></p>
 
   <footer class="helpfoot">
     <span>🍾 <b>Message in a bottle:</b> ideas, gripes, or a leak in the hull? We read every one (unless a whale gets to it first).</span>
     <span class="hf-links"><a data-fb="idea" target="_blank" rel="noopener">💬 Tell us what you think</a><a data-fb="bug" target="_blank" rel="noopener">🛟 Report a problem</a><button type="button" class="linkbtn" data-open="settings-help">❓ Help</button></span>
   </footer>
+  </div>
+  </div>
 
   <div class="hc hc-pop" id="pop" hidden></div>
   <div class="segtip" id="segtip" role="tooltip" hidden></div>
@@ -216,35 +220,47 @@ Globex,</pre>
 
     <section class="set-sec" id="hsSec">
       <h3>Connect HubSpot</h3>
-      <p class="lbl2">Harpoon only ever <b>reads</b> from HubSpot. The access token stays in this Chrome and is only ever sent to HubSpot.</p>
+      <p class="lbl2">Harpoon only ever <b>reads</b> from HubSpot. Your key stays in this Chrome and is only ever sent to HubSpot.</p>
       <details class="help">
-        <summary>How to get an access token (about 5 minutes, needs a HubSpot Super Admin)</summary>
+        <summary>How to get a HubSpot key (about 5 minutes, needs a HubSpot Super Admin)</summary>
         <ol>
-          <li>In HubSpot, open <b>Settings</b> (the cog) → <b>Integrations</b> → <b>Private Apps</b>. In some newer accounts it's under <b>Development → Legacy apps</b>.</li>
-          <li>Create a private app called <b>Harpoon</b>.</li>
-          <li>On the <b>Scopes</b> tab, tick these four, all <b>Read</b>: <code>crm.objects.companies.read</code>, <code>crm.objects.deals.read</code>, <code>crm.objects.owners.read</code> and <code>crm.objects.contacts.read</code> (HubSpot uses that last one to unlock emails, calls and meetings).</li>
-          <li>Create the app, then copy its <b>access token</b> and paste it below.</li>
+          <li>In HubSpot, open <b>Settings</b> (the cog) → <b>Integrations</b> → <b>Service Keys</b>. Not there? Try <b>Development</b> → <b>Keys</b> → <b>Service keys</b>.</li>
+          <li>Press <b>Create service key</b> and call it <b>Harpoon</b>.</li>
+          <li>Press <b>Add new scope</b> and tick these four, all <b>Read</b>: <code>crm.objects.companies.read</code>, <code>crm.objects.deals.read</code>, <code>crm.objects.owners.read</code> and <code>crm.objects.contacts.read</code> (HubSpot uses that last one to unlock emails, calls and meetings).</li>
+          <li>Press <b>Create</b>, then copy the key and paste it below.</li>
+          <li>Already have a HubSpot private app? Its access token works here too.</li>
         </ol>
       </details>
-      <label for="tokenIn">HubSpot access token</label>
+      <label for="tokenIn">HubSpot service key</label>
       <div class="inrow"><input class="field" id="tokenIn" type="password" autocomplete="off" spellcheck="false" placeholder="pat-…"><button class="btn primary" id="testHs" type="button">Test &amp; connect</button><button class="btn danger" id="disconnect" type="button">Disconnect</button></div>
       <div id="hsResult"></div>
     </section>
 
     <section class="set-sec">
       <h3>Connect Slack</h3>
+      <div id="slackOff">
+        <p class="small">Press the button, pick a channel, press <b>Allow</b>. That's it. Harpoon can only post in the channel you pick. It can't read your messages.</p>
+        <button class="btn primary" id="addSlack" type="button">Add to Slack</button>
+      </div>
+      <div id="slackOn" class="inrow" hidden>
+        <span class="okline" id="slackWhere"></span>
+        <button class="btn small" id="slackHello" type="button">Send a test</button>
+        <button class="btn small" id="slackChange" type="button">Change channel</button>
+        <button class="btn small" id="slackDrop" type="button">Disconnect</button>
+      </div>
+      <div id="slackResult" role="status"></div>
       <details class="help">
-        <summary>How to get a Slack webhook link (about 3 minutes)</summary>
+        <summary>Button not working? Use a webhook link instead (about 3 minutes)</summary>
         <ol>
-          <li>Go to <b>api.slack.com/apps</b> and click <b>Create New App → From scratch</b>. Call it <b>Harpoon</b> and pick your workspace.</li>
-          <li>Open <b>Incoming Webhooks</b>, switch it on, and click <b>Add New Webhook to Workspace</b>.</li>
+          <li>Go to <b>api.slack.com/apps</b>, click <b>Create an App</b> (or <b>Create New App</b>) and choose <b>Pick features</b>. Call it <b>Harpoon</b> and pick your workspace.</li>
+          <li>Skip the next two steps with <b>Continue</b>, then click <b>Create</b> and <b>Create Anyway</b>. Harpoon needs no extra permissions.</li>
+          <li>Open <b>Incoming Webhooks</b>, switch it on, and click <b>Add New Webhook</b>.</li>
           <li>Choose the channel (for example <b>#target-accounts</b>) and click <b>Allow</b>.</li>
           <li>Copy the webhook link (it starts with <code>https://hooks.slack.com/</code>) and paste it below.</li>
         </ol>
+        <label for="hookIn">Slack webhook link</label>
+        <div class="inrow"><input class="field" id="hookIn" type="password" autocomplete="off" spellcheck="false" placeholder="https://hooks.slack.com/services/…"><button class="btn" id="testSlack" type="button">Save &amp; send test message</button></div>
       </details>
-      <label for="hookIn">Slack webhook link</label>
-      <div class="inrow"><input class="field" id="hookIn" type="password" autocomplete="off" spellcheck="false" placeholder="https://hooks.slack.com/services/…"><button class="btn" id="testSlack" type="button">Save &amp; send test message</button></div>
-      <div id="slackResult"></div>
     </section>
 
 
@@ -285,7 +301,7 @@ Globex,</pre>
         <a class="btn" data-fb="bug" target="_blank" rel="noopener">🛟 Report a problem</a>
         <a class="btn ghost" data-fb="guide" target="_blank" rel="noopener">📖 Read the guide</a>
       </div>
-      <p class="small">These open a short form on GitHub (free account needed), so you can see the reply.</p>
+      <p class="small" id="fbNote">These open a short form on GitHub (free account needed), so you can see the reply.</p>
     </section>
 
     <section class="set-sec" id="clearSec">

@@ -29,5 +29,7 @@
   <p class="hook">Harpoon that whale!</p>
   <p class="tag">A <b>free</b> Chrome extension for HubSpot that helps sales and marketing teams focus on their most important companies <em>(whales)</em></p>
   <div class="frame"><div class="bar"><i></i><i></i><i></i></div><div class="clip"><iframe src="../board.html?clean&cover"></iframe></div></div>
+<!-- for the picture: no scrollbar, and wait for the win animation to finish -->
+<script>const f=document.querySelector('iframe');f.addEventListener('load',()=>setTimeout(()=>{const d=f.contentDocument,s=d.createElement('style');s.textContent='::-webkit-scrollbar{display:none}';d.head.append(s);setTimeout(()=>{document.title='ready'},400)},2500));</script>
 </body>
 </html>

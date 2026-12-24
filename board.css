@@ -3,7 +3,7 @@
   --violet: #6E3BD8; --violet-hi: #9A72F0; --lavender: #F1EAFF;
   --brand: #6E3BD8; --brand-soft: #EFE7FB; --brand-text: #5A2CC0;
   --bg: #FAF5EA; --surface: #FFFDF8; --ink: #1F1A2E; --muted: #686175; --line: #E9E2D5;
-  --won: #178A4C; --won-bg: #E2F2E5; --amber: #B06A00; --amber-bg: #FCEED3; --red: #D23B3B; --red-bg: #FBE2DC; --grey: #7D7684; --grey-bg: #EEE9E0;
+  --won: #178A4C; --won-bg: #E2F2E5; --amber: #B06A00; --amber-bg: #FCEED3; --amber-bar: #F2B33D; --red: #D23B3B; --red-bg: #FBE2DC; --grey: #7D7684; --grey-bg: #EEE9E0;
   --display: "Fredoka", "Avenir Next Rounded", "Nunito", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
@@ -15,22 +15,27 @@ body[data-skin="oat"] { --bg: #F3EDE1; --surface: #FBF8F1; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
+html, body { overflow-x: clip; } /* the sea runs the full width of the window, under the scrollbar */
+body { --inset: max(0px, (100vw - 2160px) / 2); } /* the empty space each side of the page on a very wide monitor */
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
 h1, h2, h3, h4 { font-family: var(--display); margin: 0; text-wrap: balance; }
 p { margin: 0; }
 a { color: var(--brand-text); }
 
-.page { position: relative; max-width: 1760px; margin: 0 auto; padding: 18px max(20px, env(safe-area-inset-right, 0px)) 40px max(20px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 18px; }
+.page { position: relative; max-width: 2160px; box-sizing: border-box; margin: 0 auto; padding: 18px max(20px, env(safe-area-inset-right, 0px)) 40px max(20px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 18px; }
+
+@media (min-width: 1700px) { .page { padding-left: 40px; padding-right: 40px; } }
 
 /* top bar */
-.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; position: relative; z-index: 20; pointer-events: none; } /* above the welcome panel, so the logo's speech bubble is never covered */
+.topbar > * { pointer-events: auto; } /* the gaps let clicks through to the whale swimming behind */
 .brandmark { display: flex; align-items: center; gap: 10px; margin-right: auto; }
 .brandmark .logo svg { width: 64px; height: 64px; display: block; overflow: visible; }
 .brandmark b { font-family: var(--display); font-size: 34px; font-weight: 700; color: var(--violet); }
 /* hover the logo: the whale swims, the harpoon shoots in and lands */
 .brandmark { position: relative; }
 .brandmark .logo { cursor: pointer; }
-.quip { position: absolute; left: 74px; top: 52px; z-index: 30; background: var(--ink); color: #fff; font-size: 13.5px; font-weight: 600; padding: 8px 12px; border-radius: 12px; width: max-content; max-width: 300px; box-shadow: 0 12px 28px -12px rgba(0,0,0,.45); animation: quip-in .25s ease-out; }
+.quip { position: absolute; left: 74px; top: 52px; z-index: 30; background: var(--ink); color: #fff; font-size: 13.5px; font-weight: 600; padding: 8px 12px; border-radius: 12px; width: max-content; max-width: min(300px, calc(100vw - 110px)); box-shadow: 0 12px 28px -12px rgba(0,0,0,.45); animation: quip-in .25s ease-out; }
 .quip::before { content: ""; position: absolute; left: -6px; top: 10px; width: 12px; height: 12px; background: var(--ink); transform: rotate(45deg); }
 @keyframes quip-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .hp-whale, .hp-harpoon, .hp-coin { transform-box: view-box; transform-origin: 60px 60px; }
@@ -149,7 +154,8 @@ body.tv .onboard { display: none !important; }
 .segtip::after { content: ""; position: absolute; left: calc(50% + var(--ax, 0px)); bottom: -5px; width: 10px; height: 10px; margin-left: -5px; background: #1F1A2E; transform: rotate(45deg); border-radius: 2px; }
 .hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .kicon { width: 20px; height: 20px; display: block; }
-.hint.hover-only { opacity: 0; transition: opacity .2s; }
+.cap { position: relative; }
+.hint.hover-only { position: absolute; top: 38px; right: 12px; max-width: calc(100% - 90px); margin: 0; text-align: right; opacity: 0; transition: opacity .2s; }
 /* "Ranked by priority" only shows if you linger on the card */
 .stat:hover .hint.hover-only, .stat:focus-within .hint.hover-only { opacity: 1; transition-delay: 1.2s; }
 .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
@@ -189,7 +195,7 @@ body.tv .onboard { display: none !important; }
 /* the sea along the top of the board: two slow waves, and a whale swimming through them, behind the buttons */
 .page { z-index: 1; }
 .topbar > *, .banner { position: relative; z-index: 1; }
-.sea { position: absolute; top: 0; left: 0; right: 0; height: 100px; z-index: 0; pointer-events: none; overflow: hidden; }
+.sea { position: absolute; top: 0; left: calc(-1 * var(--inset)); right: calc(-1 * var(--inset)); height: 100px; z-index: 0; pointer-events: none; overflow: hidden; }
 .sea .wave { position: absolute; left: 0; right: 0; bottom: 0; background-repeat: repeat-x; }
 .sea .w1 { height: 40px; opacity: .10; background-size: 360px 40px; animation: sea-drift 34s linear infinite;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 40' preserveAspectRatio='none'%3E%3Cpath fill='%236E3BD8' d='M0 14 C60 2 120 2 180 14 S300 26 360 14 V40 H0Z'/%3E%3C/svg%3E"); }
@@ -202,9 +208,9 @@ body.tv .onboard { display: none !important; }
 .sea .whale img { display: block; width: 100%; animation: whale-bob 3.2s ease-in-out infinite; }
 @keyframes whale-swim {
   0% { left: calc(100% + 20px); transform: none; opacity: .6; }
-  80% { left: 330px; transform: none; opacity: .6; animation-timing-function: ease-in; }
-  88% { left: 262px; transform: translateY(64px) rotate(-30deg); opacity: 0; }
-  100% { left: 262px; transform: translateY(64px) rotate(-30deg); opacity: 0; }
+  80% { left: calc(var(--inset) + 330px); transform: none; opacity: .6; animation-timing-function: ease-in; }
+  88% { left: calc(var(--inset) + 262px); transform: translateY(64px) rotate(-30deg); opacity: 0; }
+  100% { left: calc(var(--inset) + 262px); transform: translateY(64px) rotate(-30deg); opacity: 0; }
 }
 @keyframes whale-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(6px) rotate(3deg); } }
 body.tv .sea { height: 112px; }
@@ -271,7 +277,14 @@ button.co { font: inherit; background: none; border: 0; padding: 0; color: var(-
 .mini-log div span:last-child, .mini-log .more { color: var(--muted); }
 
 /* ship's log */
-.shiplog { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+/* the lower deck: the ship's log, with the key and the message in a bottle beside it when there's room */
+.deck { display: flex; flex-direction: column; gap: 18px; margin-top: 20px; }
+.deck-side { display: flex; flex-direction: column; gap: 10px; }
+@media (min-width: 1200px) {
+  body:not(.tv) .deck:has(.shiplog:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+  body:not(.tv) .deck:has(.shiplog:not([hidden])) .helpfoot { flex-direction: column; align-items: flex-start; margin-top: 0; background: var(--surface); }
+}
+.shiplog { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .shiplog h3 { font-size: 18px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .shiplog h3 small { font-family: var(--body); font-size: 12.5px; font-weight: 500; color: var(--muted); }
 .shiplog .tablewrap { border-radius: 10px; }
@@ -324,10 +337,13 @@ details.help ol { margin: 8px 0 4px; padding-left: 20px; display: flex; flex-dir
 .preview { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px; }
 .preview .ava { width: 40px; height: 40px; flex: none; border-radius: 9px; overflow: hidden; background: #FAF5EA; }
 .preview .ava svg { width: 40px; height: 40px; }
-.preview .body { display: flex; flex-direction: column; gap: 6px; font-size: 15px; min-width: 0; }
+.preview .body { display: flex; flex-direction: column; gap: 9px; font-size: 15px; min-width: 0; }
 .preview .who { font-weight: 800; }
 .preview .who em { font-style: normal; font-size: 10px; font-weight: 700; background: var(--grey-bg); color: var(--muted); border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; }
-.preview ul { margin: 0; padding-left: 20px; }
+.sl-h { font-size: 18px; font-weight: 800; line-height: 1.3; }
+.sl-a { border-left: 4px solid var(--bar); border-radius: 3px; padding: 2px 0 2px 12px; display: flex; flex-direction: column; gap: 6px; }
+.sl-s { line-height: 1.46; } .sl-c { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: #55505E; }
+.sl-c img { width: 20px; height: 20px; } .sl-c img:not(:first-child) { margin-left: 6px; }
 .preview a { color: #1D64C8; font-weight: 600; text-decoration: none; }
 .preview .mention { background: #E8F0FB; color: #1D64C8; border-radius: 4px; padding: 0 3px; font-weight: 600; }
 
@@ -349,6 +365,7 @@ details.help ol { margin: 8px 0 4px; padding-left: 20px; display: flex; flex-dir
 
 /* ---------- TV mode: big, clean, always on ---------- */
 .tvbar { display: none; }
+body.tv { --inset: 0px; }
 body.tv .page { max-width: none; padding: 22px 28px; gap: 16px; }
 body.tv .topbar > :not(.brandmark):not(.tvbar), body.tv .controls, body.tv .count, body.tv .legend, body.tv .banner, body.tv .x { display: none !important; }
 body.tv .tvbar { display: flex; align-items: center; gap: 16px; font-size: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -458,6 +475,13 @@ body.tv .tw.top1 .tile .name { font-size: 26px; }
 .tw.top1 .tile .heat { font-size: 26px; }
 body.tv .tile .heat { font-size: 28px; }
 @media (prefers-reduced-motion: reduce) { .tile.heat-hot::before { animation: none; } }
+/* linger on a hot or cold whale: a few flames or snowflakes drift up out of the corner */
+.sprinkle { position: absolute; top: 18px; z-index: 3; pointer-events: none; line-height: 1; opacity: 0; animation: sprinkle-up 1.3s ease-out forwards; }
+@keyframes sprinkle-up {
+  0% { opacity: 0; transform: translate(0, 6px) scale(.6); }
+  20% { opacity: 1; transform: translate(calc(var(--sx) * .3), -8px) scale(1); }
+  100% { opacity: 0; transform: translate(var(--sx), -46px) scale(.85) rotate(12deg); }
+}
 
 /* ---------- are you sure? ---------- */
 dialog.dlg-confirm { width: min(420px, calc(100vw - 32px)); }
@@ -465,3 +489,18 @@ dialog.dlg-confirm { width: min(420px, calc(100vw - 32px)); }
 .cf-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
 .btn.danger-solid { background: var(--red); border-color: var(--red); color: #fff; }
 .btn.danger-solid:hover { filter: brightness(1.06); }
+
+/* ---------- the swimming whale: click it and it splashes and dives early ---------- */
+.sea .whale { pointer-events: auto; cursor: pointer; }
+.sea .whale.diving { animation: whale-dive .9s ease-in forwards; }
+@keyframes whale-dive {
+  0% { transform: none; opacity: .6; }
+  25% { transform: translateY(-6px) rotate(8deg); opacity: .7; }
+  100% { transform: translateY(64px) rotate(-38deg); opacity: 0; }
+}
+.splashfx { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 1; }
+.splashfx i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #9A72F0; opacity: 0; animation: drop .75s ease-out forwards; }
+.splashfx b { position: absolute; left: -22px; top: -6px; width: 44px; height: 12px; border: 2px solid #9A72F0; border-radius: 50%; opacity: 0; animation: ripple .8s ease-out forwards; }
+@keyframes drop { 0% { opacity: .8; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.5); } }
+@keyframes ripple { 0% { opacity: .7; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.8); } }
+@media (prefers-reduced-motion: reduce) { .sea .whale.diving, .splashfx i, .splashfx b { animation: none; } }

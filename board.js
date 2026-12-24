@@ -3,17 +3,20 @@ import * as store from './lib/store.js';
 import { IS_EXT } from './lib/store.js';
 import { logoSVG } from './lib/logo.js';
 import { demoAccounts, demoSearch, demoTargetAccounts, demoWatch } from './lib/demo.js';
-import { CAP, LABEL, heat, money, moneyFull, ago, daysSince, buildRundown, rundownToHTML, rundownToSlack, nextDue, scheduleLabel, trackChanges, describeChange, changeTag, changeKind, stateOf } from './lib/model.js';
+import { CAP, LABEL, heat, money, moneyFull, ago, daysSince, buildRundown, rundownToSlack, helloSlack, slackToHTML, plainText, nextDue, scheduleLabel, trackChanges, describeChange, changeTag, changeKind, stateOf } from './lib/model.js';
 import * as hubspot from './lib/hubspot.js';
-import { sendSlack } from './lib/slack.js';
+import { sendSlack, startSlackSignIn } from './lib/slack.js';
 import { drawSnapshot, snapshotBlob } from './lib/snapshot.js';
 import { HUBSPOT_STAGES, manualAccounts, newManualKey } from './lib/manual.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const LOGT = { email: '✉️ Email', call: '📞 Call', meeting: '🤝 Meeting' };
+const LOGT = { email: '✉️ Email', call: '📞 Call', meeting: '🤝 Meeting', form: '📝 Demo request form', download: '📄 Report download', visit: '👀 Pricing page visit' };
 const HEAT = { hot: '🔥', cold: '🥶', '': '' };
 const REPO = 'https://github.com/georgepohl2-design/harpoon-for-hubspot-sales';
+// Feedback goes to a Google Form: no account needed, and an email only if they want to hear back.
+// Until the form's link is pasted here, feedback falls back to GitHub.
+const FEEDBACK_FORM = '';
 
 let S;                 // settings
 let mode = 'demo';     // 'demo' | 'live' (HubSpot) | 'manual' (no CRM)
@@ -38,6 +41,7 @@ async function init() {
   if (mode === 'live') refresh();
   if (IS_EXT && chrome.storage && chrome.storage.onChanged) {
     chrome.storage.onChanged.addListener((ch) => {
+      if (ch.slackLink && ch.slackLink.newValue) slackLinked(ch.slackLink.newValue); // back from Add to Slack
       if (ch.notify) { notifyState = ch.notify.newValue || {}; renderBanners(); }
       if (ch.watch && mode === 'live') { watch = ch.watch.newValue || { seen: {}, changes: {} }; render(); } // the hourly background check found something
     });
@@ -81,19 +85,25 @@ async function load() {
 async function refresh() {
   if (mode !== 'live' || refreshing) return;
   refreshing = true; errorMsg = ''; renderStatus();
+  let again = false;
   try {
-    const r = await hubspot.refresh(S.token, targets);
-    accounts = r.accounts; warnings = r.warnings; lastUpdated = Date.now();
+    const r = await hubspot.refresh(S.token, targets.slice());
+    if (mode !== 'live') return; // switched to manual or disconnected while HubSpot was answering
+    // the list may have changed meanwhile (added, thrown back, re-ranked): the list on the board wins
+    const byKey = Object.fromEntries(r.accounts.map(a => [a.key, a]));
+    accounts = targets.map(t => byKey[t.key]).filter(Boolean); warnings = r.warnings; lastUpdated = Date.now();
+    again = accounts.length < targets.length; // whales added since: go back for them
     const { watch: stored } = await store.get('watch');
     watch = trackChanges(accounts, stored || watch, S);
     await store.set({ cache: { at: lastUpdated, accounts, warnings, portal: r.portal }, watch });
   } catch (e) {
-    errorMsg = e.message || String(e);
+    if (mode === 'live') errorMsg = e.message || String(e);
   } finally {
     refreshing = false;
     render();
     badge();
   }
+  if (again) await refresh();
 }
 
 function badge() {
@@ -146,16 +156,16 @@ function renderOnboard() {
     mode === 'manual'
       ? { done: true, title: 'Going manual', text: 'No CRM needed: you set each whale\'s status, owner and deal on the board. Connect HubSpot any time in Settings.' }
       : { done: mode === 'live', title: 'Connect your HubSpot CRM', open: 'settings', btn: 'Connect HubSpot', manual: true,
-          text: solo ? "Read-only. Not a HubSpot admin? Ask yours for a read-only token. It takes them 5 minutes."
+          text: solo ? "Read-only. Not a HubSpot admin? Ask yours for a read-only key. It takes them 5 minutes."
                      : 'Read-only: Harpoon never changes anything in HubSpot. About 5 minutes.' },
     { done: (mode === 'live' && targets.length > 0) || (mode === 'manual' && accounts.length > 0), title: 'Add your target accounts', open: 'add', btn: 'Add whales',
       text: solo ? "Your own whales: the accounts you're going after. 100 is the limit, but we recommend starting with 20."
                  : 'Whales, we call them. 100 is the limit, but we recommend starting with 20.' },
     solo
-      ? { done: (!!S.webhook && S.schedule.freq !== 'off') || !!S.slackSkipped, optional: true, title: 'Set up your Slack recap', open: 'slack', btn: 'Set up Slack',
-          text: 'A weekly recap of your whales, pipeline and wins. Send it to yourself, or to a channel your sales manager or CRO reads.' }
-      : { done: !!S.webhook && S.schedule.freq !== 'off', title: 'Set up your Slack messages', open: 'slack', btn: 'Set up Slack',
-          text: 'Schedule team Slack messages so your commercial, sales and marketing teams stay on top of every whale.' }
+      ? { done: (!!S.webhook && S.schedule.freq !== 'off') || !!S.slackSkipped, optional: true, title: 'Set up your Slack recap', open: 'slack', btn: S.webhook ? 'Pick a time' : 'Add to Slack',
+          text: 'A weekly recap of your whales, pipeline and wins. Pick yourself, or a channel your sales manager or CRO reads, and press Allow.' }
+      : { done: !!S.webhook && S.schedule.freq !== 'off', title: 'Set up your Slack messages', open: 'slack', btn: S.webhook ? 'Pick a time' : 'Add to Slack',
+          text: 'Pick a channel, press Allow. Every Monday your sales and marketing crew sees who\'s on what. Change the day any time.' }
   ];
   const n = steps.filter(x => x.done).length;
   const all = n === steps.length;
@@ -224,7 +234,7 @@ function renderStats() {
   const seg = (n, col, line, plain) => n ? `<i style="width:${w(n)};background:${col}" data-tip="${esc(line)}" data-plain="${esc(plain)}"></i>` : '';
   $('stats').innerHTML = `
     <div class="stat cap"><span class="k"><img class="kicon" src="icons/icon32.png" alt="">Whales to hunt</span><span class="v">${N}</span>
-      <div class="bar" role="img" aria-label="${W} won, ${Y} being contacted, ${R} not contacted, ${G} not linked">${seg(W, 'var(--won)', `🎯 ${whales(W)} harpooned`, 'Won')}${seg(Y, 'var(--amber)', `🔭 ${whales(Y)} being hunted`, 'Being contacted')}${seg(R, 'var(--red)', `👀 ${whales(R)} not spotted yet`, 'Nobody has contacted them')}${seg(G, 'var(--grey)', `🌊 ${whales(G)} lost at sea`, 'Not linked to HubSpot yet')}</div>
+      <div class="bar" role="img" aria-label="${W} won, ${Y} being contacted, ${R} not contacted, ${G} not linked">${seg(W, 'var(--won)', `🎯 ${whales(W)} harpooned`, 'Won')}${seg(Y, 'var(--amber-bar)', `🔭 ${whales(Y)} being hunted`, 'Being contacted')}${seg(R, 'var(--red)', `👀 ${whales(R)} not spotted yet`, 'Nobody has contacted them')}${seg(G, 'var(--grey)', `🌊 ${whales(G)} lost at sea`, 'Not linked to HubSpot yet')}</div>
       <span class="hint hover-only">Ranked by priority, starting from #1</span></div>
     <div class="stat"><span class="k"><span class="dot" style="background:var(--won)"></span>Won</span><span class="v">${W} <small>${pct(W)}%</small></span></div>
     <div class="stat"><span class="k"><span class="dot" style="background:var(--amber)"></span>Being contacted</span><span class="v">${Y} <small>${pct(Y)}%</small></span><span class="hint">🔥 ${hot} hot · 🥶 ${cold} getting cold</span></div>
@@ -267,7 +277,7 @@ function tileHTML(a, tier = '') {
   else if (a.s === 'grey') el = `<button type="button" class="${cls}" data-act="link">${inner}</button>`;
   else if (a.url) el = `<a class="${cls}" href="${esc(a.url)}" target="_blank" rel="noopener">${inner}</a>`;
   else el = `<button type="button" class="${cls}" data-act="open">${inner}</button>`;
-  return `<div class="tw${tier ? ' ' + tier : ''}" data-key="${esc(a.key)}" draggable="true">${el}${tier.includes('top1') ? '<span class="topbadge">🐋 Top whale</span>' : ''}${watch.changes && watch.changes[a.key] ? `<span class="chg k-${changeKind(watch.changes[a.key])}" title="${esc(describeChange(watch.changes[a.key], a, S.currency))}" aria-label="Changed: ${esc(describeChange(watch.changes[a.key], a, S.currency))}">${esc(changeTag(watch.changes[a.key]))}</span>` : ''}<i class="cb k1"></i><i class="cb k2"></i><i class="cb k3"></i><i class="cb k4"></i><button class="x" type="button" data-act="remove" title="Throw it back (remove)" aria-label="Remove ${esc(a.name)}">×</button></div>`;
+  return `<div class="tw${tier ? ' ' + tier : ''}" data-key="${esc(a.key)}" draggable="true">${el}${tier.includes('top1') ? '<span class="topbadge" title="Your #1: the one you most want to land">🐋 Moby Dick</span>' : ''}${watch.changes && watch.changes[a.key] ? `<span class="chg k-${changeKind(watch.changes[a.key])}" title="${esc(describeChange(watch.changes[a.key], a, S.currency))}" aria-label="Changed: ${esc(describeChange(watch.changes[a.key], a, S.currency))}">${esc(changeTag(watch.changes[a.key]))}</span>` : ''}<i class="cb k1"></i><i class="cb k2"></i><i class="cb k3"></i><i class="cb k4"></i><button class="x" type="button" data-act="remove" title="Throw it back (remove)" aria-label="Remove ${esc(a.name)}">×</button></div>`;
 }
 
 function companyLink(a) {
@@ -304,20 +314,29 @@ function renderBoard() {
 function tileRows(list) {
   const ranked = S.sort !== 'az' && filter === 'all' && !query && list.length > 1;
   if (!ranked) return `<div class="grid">${list.map(a => tileHTML(a)).join('')}</div>`;
-  $('grid').innerHTML = '<div class="grid"></div>'; // how many tiles fit across at this screen size?
-  const n = Math.max(1, getComputedStyle($('grid').firstChild).gridTemplateColumns.split(' ').filter(Boolean).length);
-  lastCols = n;
-  const topN = n <= 2 ? 1 : n - 1;                   // one fewer across the top, so every top tile is bigger; on a phone #1 gets the row
+  const n = lastCols = tilesAcross();
+  // Two to four whales sit in one row. Enough for two rows or fewer: share them out so both rows fill the screen (8 whales = 3 + 5), with no hole at the end.
+  const oneRow = n > 2 && list.length <= Math.min(4, n);
+  const twoRows = n > 2 && !oneRow && list.length < 2 * n;
+  // Otherwise one fewer across the top, so every top tile is bigger. On a phone #1 gets the row.
+  const topN = n <= 2 ? 1 : oneRow ? list.length : twoRows ? Math.floor((list.length - 1) / 2) : n - 1;
   const top = list.slice(0, topN), row2 = list.slice(topN, topN + n), rest = list.slice(topN + n);
   const cols = topN === 1 ? 'minmax(0, 1fr)' : `minmax(0, 1.35fr) repeat(${topN - 1}, minmax(0, 1fr))`;
   return `<div class="grid g-top" style="grid-template-columns:${cols}">${top.map((a, i) => tileHTML(a, i === 0 ? 't1 top1' : 't1')).join('')}</div>`
-    + (row2.length + rest.length ? `<div class="grid">${row2.map(a => tileHTML(a, 't2')).join('')}${rest.map(a => tileHTML(a)).join('')}</div>` : '');
+    + (row2.length + rest.length ? `<div class="grid"${twoRows ? ` style="grid-template-columns:repeat(${row2.length}, minmax(0, 1fr))"` : ''}>${row2.map(a => tileHTML(a, 't2')).join('')}${rest.map(a => tileHTML(a)).join('')}</div>` : '');
+}
+// how many tiles fit across at this screen size?
+function tilesAcross() {
+  const probe = document.createElement('div'); probe.className = 'grid';
+  $('grid').append(probe);
+  const n = getComputedStyle(probe).gridTemplateColumns.split(' ').filter(Boolean).length;
+  probe.remove();
+  return Math.max(1, n);
 }
 let lastCols = 0, resizeTimer;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => {
-  const probe = document.querySelector('#grid .grid:last-child'); if (!probe || S.view === 'list') return;
-  const n = getComputedStyle(probe).gridTemplateColumns.split(' ').filter(Boolean).length;
-  if (n !== lastCols) renderBoard(); // more or fewer tiles fit across: rebuild the rows
+  if ($('grid').hidden || !$('grid').firstChild) return;
+  if (tilesAcross() !== lastCols) renderBoard(); // more or fewer tiles fit across: rebuild the rows
 }, 150); });
 
 function renderLog() {
@@ -460,7 +479,7 @@ function openDemoNote(key) {
 
 // ---------- add accounts ----------
 let rows = [], searching = false;
-const normName = s => s.toLowerCase().replace(/\b(ltd|limited|inc|llc|plc|gmbh|group)\b\.?/g, '').replace(/[^a-z0-9]/g, '');
+const normName = s => s.toLowerCase().replace(/\b(ltd|limited|inc|llc|plc|gmbh|group)\b\.?/g, '').replace(/[^\p{L}\p{N}]/gu, '') || s.trim().toLowerCase();
 const isDomain = s => /\./.test(s) && !/\s/.test(s);
 const onList = hit => accounts.some(a => (hit.id && a.id === hit.id) || a.key === hit.key);
 
@@ -490,7 +509,12 @@ async function runLines(lines) {
   } finally { searching = false; $('findBtn').disabled = false; drawResults(); }
 }
 
+// the same company typed twice (say, its name and its website): only the first one counts
+const rowId = r => r.choice === 'manual' || r.choice === 'grey' ? 'n:' + normName(r.raw) : r.hits[r.choice] ? r.hits[r.choice].key : null;
+const typedTwice = r => { const id = rowId(r); return !!id && rows.slice(0, rows.indexOf(r)).some(q => rowId(q) === id); };
+
 function rowState(r) {
+  if (typedTwice(r)) return 'already';
   if (r.choice === 'manual') return accounts.some(a => normName(a.name) === normName(r.raw)) ? 'already' : 'add';
   if (r.exact && onList(r.hits[0])) return 'already';
   if (r.choice === 'skip' || r.choice === '') return 'skip';
@@ -502,11 +526,11 @@ function rowState(r) {
 function drawResults() {
   if (!rows.length) { $('results').innerHTML = ''; updateCount(); return; }
   $('results').innerHTML = `<div class="tablewrap"><table><thead><tr><th>You typed</th><th>${mode === 'manual' ? 'Company' : 'Match in HubSpot'}</th><th>What happens</th></tr></thead><tbody>${rows.map((r, i) => {
-    const h = r.hits;
+    const h = r.hits, have = typedTwice(r) ? 'Typed twice' : 'Already on board';
     if (r.choice === 'manual') return rowState(r) === 'already'
-      ? `<tr><td>${esc(r.raw)}</td><td>${esc(r.raw)}</td><td><span class="tag" style="background:var(--grey-bg);color:var(--grey)">Already on board</span></td></tr>`
+      ? `<tr><td>${esc(r.raw)}</td><td>${esc(r.raw)}</td><td><span class="tag" style="background:var(--grey-bg);color:var(--grey)">${have}</span></td></tr>`
       : `<tr><td>${esc(r.raw)}</td><td><b>${esc(r.raw)}</b></td><td><span class="tag" style="background:var(--won-bg);color:var(--won)">✅ Ready</span> Joins as Not contacted. Click it on the board to set the rest</td></tr>`;
-    if (r.exact && onList(h[0])) return `<tr><td>${esc(r.raw)}</td><td>${esc(h[0].name)}${h[0].domain ? ' · ' + esc(h[0].domain) : ''}</td><td><span class="tag" style="background:var(--grey-bg);color:var(--grey)">Already on board</span></td></tr>`;
+    if (r.exact && rowState(r) === 'already') return `<tr><td>${esc(r.raw)}</td><td>${esc(h[0].name)}${h[0].domain ? ' · ' + esc(h[0].domain) : ''}</td><td><span class="tag" style="background:var(--grey-bg);color:var(--grey)">${have}</span></td></tr>`;
     if (r.exact) return `<tr><td>${esc(r.raw)}</td><td><b>${esc(h[0].name)}</b>${h[0].domain ? ' · ' + esc(h[0].domain) : ''}</td><td><span class="tag" style="background:var(--won-bg);color:var(--won)">✅ Found</span> ${h[0].owner ? 'Owner ' + esc(h[0].owner) : 'No owner yet, so it starts red'}</td></tr>`;
     if (h.length) return `<tr><td>${esc(r.raw)}</td><td><select data-i="${i}" aria-label="Pick the right company for ${esc(r.raw)}"><option value="">Pick one…</option>${h.map((x, j) => `<option value="${j}" ${String(r.choice) === String(j) ? 'selected' : ''}>${esc(x.name)}${x.domain ? ' · ' + esc(x.domain) : ''}</option>`).join('')}<option value="grey" ${r.choice === 'grey' ? 'selected' : ''}>None of these: add as Not linked</option><option value="skip" ${r.choice === 'skip' ? 'selected' : ''}>Skip it</option></select></td><td><span class="tag" style="background:var(--amber-bg);color:var(--amber)">⚠️ ${h.length > 1 ? `${h.length} look alike` : 'Close match'}</span> Pick the right one</td></tr>`;
     return `<tr><td>${esc(r.raw)}</td><td><select data-i="${i}" aria-label="What to do with ${esc(r.raw)}"><option value="grey" ${r.choice === 'grey' ? 'selected' : ''}>Add it as Not linked</option><option value="skip" ${r.choice === 'skip' ? 'selected' : ''}>Skip it</option></select></td><td><span class="tag" style="background:var(--grey-bg);color:var(--grey)">❓ Lost at sea</span> Not in HubSpot. Link it later from the board</td></tr>`;
@@ -603,13 +627,13 @@ async function pickLink(i) {
 // ---------- share to Slack ----------
 function openShare() {
   const r = buildRundown(accounts, S, { full: true, demo: mode === 'demo' });
-  $('sharePreview').innerHTML = rundownToHTML(r);
+  $('sharePreview').innerHTML = slackToHTML(rundownToSlack(r, S), Object.fromEntries(Object.entries(S.slackIds || {}).map(([n, id]) => [id, n])));
   const ready = IS_EXT && S.webhook;
   $('sendNow').disabled = !ready;
   $('sendNow').textContent = 'Send to Slack now';
   $('shareNote').innerHTML = !IS_EXT ? '<p class="banner demo">This is the online demo, so nothing can be sent. Install the extension to post to your Slack.</p>'
-    : !S.webhook ? '<p class="banner warn">Add your Slack webhook link in Settings first. <button class="btn small" type="button" data-open="settings">Open Settings</button></p>' : '';
-  $('shareWhere').textContent = ready ? 'Posts to the channel your webhook belongs to.' : '';
+    : !S.webhook ? '<p class="banner warn">Slack isn\'t connected yet. <button class="btn small" type="button" data-open="slack">Add to Slack</button></p>' : '';
+  $('shareWhere').textContent = ready ? `Posts to ${S.slackTo && S.slackTo.channel ? S.slackTo.channel : 'the channel you connected'}.` : '';
   $('shareIntro').textContent = S.hunting === 'solo'
     ? 'Your recap. Send it to Slack (to yourself, or a channel your sales manager or CRO reads), or copy it into an email or Teams.'
     : 'This is exactly what your team will see in Slack. Or copy it into an email or Teams.';
@@ -706,6 +730,12 @@ function prepAdd() {
 function feedbackLinks() {
   const ver = IS_EXT ? chrome.runtime.getManifest().version : 'online demo';
   const issue = (title, body) => `${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  if (FEEDBACK_FORM) {
+    document.querySelectorAll('[data-fb="idea"], [data-fb="bug"]').forEach(a => { a.href = FEEDBACK_FORM; });
+    document.querySelectorAll('[data-fb="guide"]').forEach(a => { a.href = REPO + '#readme'; });
+    if ($('fbNote')) $('fbNote').textContent = "It's a short Google Form, no account needed. Leave your email only if you'd like to hear back.";
+    return;
+  }
   document.querySelectorAll('[data-fb="idea"]').forEach(a => { a.href = issue('Idea: ', `What would make Harpoon better for you?\n\n\n---\nHarpoon ${ver} · ${mode === 'manual' ? 'manual mode' : mode === 'live' ? 'HubSpot' : 'demo'}`); });
   document.querySelectorAll('[data-fb="bug"]').forEach(a => { a.href = issue('Leak in the hull: ', `What happened?\n\n\nWhat did you expect to happen?\n\n\n---\nHarpoon ${ver} · ${mode === 'manual' ? 'manual mode' : mode === 'live' ? 'HubSpot' : 'demo'} · ${navigator.userAgent}`); });
   document.querySelectorAll('[data-fb="guide"]').forEach(a => { a.href = REPO + '#readme'; });
@@ -714,8 +744,8 @@ function feedbackLinks() {
 // ---------- settings ----------
 function openSettings() {
   $('webNote').innerHTML = IS_EXT ? '' : '<p class="banner demo">This is the online demo. Connecting HubSpot and Slack only works in the Chrome extension.</p>';
-  ['tokenIn', 'testHs', 'disconnect', 'hookIn', 'testSlack'].forEach(id => { $(id).disabled = !IS_EXT; });
-  $('tokenIn').value = S.token; $('hookIn').value = S.webhook;
+  ['tokenIn', 'testHs', 'disconnect', 'addSlack', 'hookIn', 'testSlack'].forEach(id => { $(id).disabled = !IS_EXT; });
+  $('tokenIn').value = S.token; $('hookIn').value = S.slackTo ? '' : S.webhook; drawSlack();
   $('disconnect').hidden = !S.token;
   $('mentionsIn').checked = !!S.mentions;
   $('hotT').value = S.hotTouches; $('hotD').value = S.hotDays; $('coldD').value = S.coldDays;
@@ -748,13 +778,13 @@ async function setSchedule(freq, time) {
 }
 async function testHs() {
   const token = $('tokenIn').value.trim();
-  if (!token) { $('hsResult').innerHTML = '<p class="errline">Paste your HubSpot access token first.</p>'; return; }
+  if (!token) { $('hsResult').innerHTML = '<p class="errline">Paste your HubSpot key first.</p>'; return; }
   $('hsResult').innerHTML = '<p class="lbl2">Testing the connection…</p>'; $('testHs').disabled = true;
   try {
     const r = await hubspot.testConnection(token);
-    const list = r.checks.map(c => `<span>${c.ok ? '✅' : '❌'} ${esc(c.label)}${c.ok ? '' : c.code === 'scope' ? ': missing a scope in the private app' : ': not reachable'}</span>`).join('');
+    const list = r.checks.map(c => `<span>${c.ok ? '✅' : '❌'} ${esc(c.label)}${c.ok ? '' : c.code === 'scope' ? ': missing a permission (scope) on the key' : ': not reachable'}</span>`).join('');
     const companiesOk = r.checks[0] && r.checks[0].ok;
-    $('hsResult').innerHTML = `<div class="${companiesOk ? 'okline' : 'errline'}">${companiesOk ? `✅ Land ho! Connected. Harpoon can read ${r.companies != null ? r.companies.toLocaleString('en-GB') + ' companies' : 'your companies'}.` : "❌ Harpoon can't read companies with this token."}</div><div class="checks">${list}</div>`;
+    $('hsResult').innerHTML = `<div class="${companiesOk ? 'okline' : 'errline'}">${companiesOk ? `✅ Land ho! Connected. Harpoon can read ${r.companies != null ? r.companies.toLocaleString('en-GB') + ' companies' : 'your companies'}.` : "❌ Harpoon can't read companies with this key."}</div><div class="checks">${list}</div>`;
     if (companiesOk) {
       const wasDemo = mode === 'demo';
       S.token = token; S.source = 'hubspot'; await saveS();
@@ -775,12 +805,35 @@ async function disconnect() {
   $('hsResult').innerHTML = '<p class="lbl2">Disconnected. Your target list is kept in this Chrome in case you reconnect. Showing demo data.</p>';
   await load(); render(); badge();
 }
+// ---------- Slack: one-click connect ----------
+async function addToSlack() {
+  if (!IS_EXT) return say('This is the online demo. Add to Slack works in the Chrome extension.');
+  try { await startSlackSignIn(); } catch (e) { say(e.message); }
+}
+function drawSlack() {
+  const on = !!S.webhook, to = S.slackTo;
+  $('slackOff').hidden = on; $('slackOn').hidden = !on;
+  $('slackWhere').textContent = on ? `✅ Connected${to && to.channel ? ` to ${to.channel}${to.team ? ` in ${to.team}` : ''}` : ''}` : '';
+}
+async function slackLinked(r) {
+  if (r.ok) { S = await store.loadSettings(); drawSlack(); renderOnboard(); renderBanners(); }
+  $('slackResult').innerHTML = r.ok && !r.warn ? '' : `<p class="errline">❌ ${esc(r.error || r.warn)}</p>`;
+  say(!r.ok ? r.error : r.warn ? `Slack is connected, but the hello message didn't arrive: ${r.warn}` : `Slack connected! Harpoon just said ahoy${S.slackTo && S.slackTo.channel ? ` in ${S.slackTo.channel}` : ''}.`);
+}
+async function dropSlack() {
+  S.webhook = ''; S.slackTo = null; await saveS(); drawSlack(); renderOnboard();
+  $('hookIn').value = ''; $('slackResult').innerHTML = '<p class="lbl2">Disconnected. Harpoon won\'t post to Slack any more.</p>';
+}
 async function testSlack() {
   const hook = $('hookIn').value.trim();
+  await tryHook(hook, null);
+}
+// Post the hello message to a link, and keep the link only if it arrived.
+async function tryHook(hook, slackTo) {
   $('slackResult').innerHTML = '<p class="lbl2">Sending a test message…</p>'; $('testSlack').disabled = true;
   try {
-    await sendSlack(hook, ':whale: Ahoy! Harpoon is now connected to this channel. Your target account notifications will land here.');
-    S.webhook = hook; await saveS(); renderOnboard();
+    await sendSlack(hook, helloSlack());
+    S.webhook = hook; S.slackTo = slackTo; await saveS(); drawSlack(); renderOnboard();
     $('slackResult').innerHTML = '<p class="okline">✅ Message in a bottle delivered. Check your Slack channel.</p>';
     setSchedule();
   } catch (e) {
@@ -849,6 +902,16 @@ function celebrateWins() {
     celebrate(tw, 500 + n++ * 900);
   });
 }
+// a few flames (hot) or snowflakes (cold) drift up out of the corner
+function sprinkle(tw, h) {
+  if (calmMotion() || tw.querySelector('.sprinkle')) return;
+  const icon = h === 'hot' ? '🔥' : '❄️';
+  [[-14, 0], [-38, 160], [-60, 320], [-26, 480], [-48, 640]].forEach(([right, delay], i) => {
+    const s = document.createElement('span'); s.className = 'sprinkle'; s.textContent = icon;
+    s.style.cssText = `right:${-right}px;animation-delay:${delay}ms;--sx:${(i % 2 ? 1 : -1) * (6 + i * 3)}px;font-size:${13 + (i % 3) * 3}px`;
+    tw.appendChild(s); setTimeout(() => s.remove(), 1700 + delay);
+  });
+}
 function calmMotion() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
 // ---------- re-ranking ----------
@@ -900,6 +963,53 @@ function harpoonTheWhale(logo) {
   setTimeout(() => { logo.classList.remove('go'); quipBusy = false; }, 1700);
 }
 
+// ---------- splash! ----------
+// A splash, made on the spot (no sound files): a deep plunk as it hits the water, a whoosh of spray, then bubbles.
+let audio;
+function splash(big = false) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    const t = audio.currentTime, dur = big ? 1.3 : 1.0, out = audio.destination;
+    // the plunk: a low thump that drops in pitch
+    const thump = audio.createOscillator(), tg = audio.createGain();
+    thump.type = 'sine'; thump.frequency.setValueAtTime(big ? 150 : 180, t); thump.frequency.exponentialRampToValueAtTime(45, t + 0.25);
+    tg.gain.setValueAtTime(0.0001, t); tg.gain.exponentialRampToValueAtTime(big ? 0.55 : 0.45, t + 0.01); tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    thump.connect(tg).connect(out); thump.start(t); thump.stop(t + 0.32);
+    // the spray: filtered noise that sweeps down, with a second wave as the water falls back
+    const buf = audio.createBuffer(1, Math.floor(audio.sampleRate * dur), audio.sampleRate);
+    const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    [[0, 1], [0.28, 0.55]].forEach(([at, size]) => {
+      const noise = audio.createBufferSource(); noise.buffer = buf;
+      const band = audio.createBiquadFilter(); band.type = 'bandpass'; band.Q.value = 0.7;
+      band.frequency.setValueAtTime(2400, t + at); band.frequency.exponentialRampToValueAtTime(320, t + at + dur * size);
+      const vol = audio.createGain();
+      vol.gain.setValueAtTime(0.0001, t + at); vol.gain.exponentialRampToValueAtTime((big ? 0.6 : 0.48) * size, t + at + 0.025); vol.gain.exponentialRampToValueAtTime(0.0001, t + at + dur * size);
+      noise.connect(band).connect(vol).connect(out); noise.start(t + at); noise.stop(t + at + dur * size);
+    });
+    // the bubbles
+    for (let k = 0; k < (big ? 8 : 6); k++) {
+      const o = audio.createOscillator(), g = audio.createGain(), st = t + 0.15 + k * 0.08 + Math.random() * 0.05, f = 400 + Math.random() * 600;
+      o.type = 'sine'; o.frequency.setValueAtTime(f, st); o.frequency.exponentialRampToValueAtTime(f * 2.4, st + 0.07);
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.11, st + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.09);
+      o.connect(g).connect(out); o.start(st); o.stop(st + 0.11);
+    }
+  } catch { /* no sound available: carry on quietly */ }
+}
+function diveEarly(w) {
+  if (w.classList.contains('diving')) return;
+  splash(true);
+  const sea = w.parentElement, r = w.getBoundingClientRect(), sr = sea.getBoundingClientRect();
+  // a splash where it went under
+  const fx = document.createElement('span'); fx.className = 'splashfx';
+  fx.style.left = (r.left - sr.left + r.width / 2) + 'px'; fx.style.top = (r.bottom - sr.top - 6) + 'px';
+  fx.innerHTML = '<b></b>' + [[-18, -26], [-6, -34], [8, -30], [20, -22], [0, -18]].map(([x, y]) => `<i style="--dx:${x}px;--dy:${y}px"></i>`).join('');
+  sea.appendChild(fx); setTimeout(() => fx.remove(), 900);
+  // freeze it where it is, dive, then start a fresh swim from the right
+  w.style.left = (r.left - sr.left) + 'px'; w.classList.add('diving');
+  setTimeout(() => { w.classList.remove('diving'); w.style.left = ''; w.style.animation = 'none'; void w.offsetWidth; w.style.animation = ''; }, 2600);
+}
+
 // ---------- wiring ----------
 function bind() {
   $('addBtn').onclick = () => { prepAdd(); showPane('paste'); updateCount(); $('addDlg').showModal(); };
@@ -929,7 +1039,8 @@ function bind() {
     if (o.dataset.open === 'add') $('addBtn').click();
     if (o.dataset.open === 'settings' && o.closest('.onboard')) setTimeout(() => $('tokenIn').focus(), 50);
     if (o.dataset.open === 'slack') {
-      if (!S.webhook) { openSettings(); setTimeout(() => { $('hookIn').closest('.set-sec').scrollIntoView({ block: 'start' }); $('hookIn').focus(); }, 50); }
+      if (!S.webhook && IS_EXT) addToSlack();
+      else if (!S.webhook) { openSettings(); setTimeout(() => $('slackOff').closest('.set-sec').scrollIntoView({ block: 'start' }), 50); }
       else openShare();
     }
   });
@@ -938,7 +1049,7 @@ function bind() {
   document.querySelectorAll('input[name="freq"]').forEach(r => r.onchange = async () => {
     await setSchedule(r.value);
     say(r.value === 'off' ? 'Automatic notifications off. You can still send one any time.'
-      : !S.webhook ? `Saved: ${scheduleLabel(S.schedule)}. Connect Slack in Settings so it can go out.`
+      : !S.webhook ? `Saved: ${scheduleLabel(S.schedule)}. Add Slack so it can go out.`
       : `Scheduled: ${scheduleLabel(S.schedule)}. Harpoon will brief the crew.`);
   });
   $('shareTime').onchange = () => { if ($('shareTime').value) setSchedule(undefined, $('shareTime').value); };
@@ -957,8 +1068,11 @@ function bind() {
   // the logo: hover and the whale gets harpooned, with a quip
   document.querySelectorAll('.brandmark .logo').forEach(l => {
     l.addEventListener('mouseenter', () => harpoonTheWhale(l));
-    l.addEventListener('click', () => harpoonTheWhale(l));
+    l.addEventListener('click', () => { splash(); harpoonTheWhale(l); });
   });
+  // the whale swimming along the top: click it and it splashes and dives early
+  const swimmer = document.querySelector('.sea .whale');
+  if (swimmer) swimmer.addEventListener('click', () => diveEarly(swimmer));
 
   // filters, search, view
   document.querySelectorAll('.controls .chip.f').forEach(b => b.onclick = () => {
@@ -979,12 +1093,20 @@ function bind() {
     if (act.dataset.act === 'edit') { e.preventDefault(); $('pop').hidden = true; openEdit(key); }
     if (act.dataset.act === 'seen-all') markSeen(Object.keys(watch.changes || {}));
   });
-    let overTw = null;
+  // linger on a tile and it reacts: a won whale gets the harpoon (after a second, so it doesn't fire on every pass),
+  // a hot whale sends up a few flames, a cold one a few snowflakes
+  let overTw = null, lingerTimer;
+  const stopLinger = () => { overTw = null; clearTimeout(lingerTimer); };
   $('grid').addEventListener('mouseover', e => {
-    const tw = e.target.closest('.tw'); if (!tw) return; showCard(tw);
-    if (tw !== overTw) { overTw = tw; const c = watch.changes && watch.changes[tw.dataset.key]; if (changeKind(c) === 'won') celebrate(tw); }
+    const tw = e.target.closest('.tw'); if (!tw) { stopLinger(); return; } showCard(tw);
+    if (tw === overTw) return;
+    stopLinger(); overTw = tw;
+    const a = accounts.find(x => x.key === tw.dataset.key); if (!a) return;
+    const h = heat(a, S);
+    if (a.s === 'won') lingerTimer = setTimeout(() => { if (overTw === tw && !tw.querySelector('.strike')) celebrate(tw); }, 1100);
+    else if (h) lingerTimer = setTimeout(() => { if (overTw === tw) sprinkle(tw, h); }, 600);
   });
-  $('grid').addEventListener('mouseleave', () => { overTw = null; });
+  $('grid').addEventListener('mouseleave', stopLinger);
   $('grid').addEventListener('focusin', e => { const tw = e.target.closest('.tw'); if (tw) showCard(tw); });
   const hideCard = () => { $('pop').hidden = true; $('segtip').hidden = true; };
   // the whales-to-hunt bar: hover a colour to see how many whales it is
@@ -1049,7 +1171,7 @@ function bind() {
     say('Saved to your Downloads folder.');
   };
   $('copyRecap').onclick = async () => {
-    const text = $('sharePreview').innerText.trim();
+    const text = plainText(rundownToSlack(buildRundown(accounts, S, { full: true, demo: mode === 'demo' }), S));
     try { await navigator.clipboard.writeText(text); say('Copied. Paste it into an email, Teams or your 1:1 notes.'); }
     catch { const r = document.createRange(); r.selectNodeContents($('sharePreview')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); say('Selected. Press Cmd+C (or Ctrl+C) to copy.'); }
   };
@@ -1058,6 +1180,9 @@ function bind() {
   $('testHs').onclick = testHs;
   $('disconnect').onclick = disconnect;
   $('testSlack').onclick = testSlack;
+  $('addSlack').onclick = $('slackChange').onclick = addToSlack;
+  $('slackHello').onclick = () => tryHook(S.webhook, S.slackTo);
+  $('slackDrop').onclick = dropSlack;
   $('mentionsIn').onchange = async () => { S.mentions = $('mentionsIn').checked; await saveS(); };
   const num = (id, key, min, max) => $(id).onchange = async () => {
     const v = Math.max(min, Math.min(max, parseInt($(id).value, 10) || S[key])); $(id).value = v; S[key] = v; await saveS(); render();
@@ -1090,5 +1215,5 @@ function bind() {
       say(`Cleared ${n} whale${n > 1 ? 's' : ''}. A clean deck, Captain.`, async () => { targets = before; accounts = beforeAcc; await saveTargets(); render(); badge(); });
     }
   };
-  $('resetDemo').onclick = async () => { demoState = {}; await saveDemo(); render(); badge(); say('Demo board reset: Moby Dick and the other 7 whales are back.'); };
+  $('resetDemo').onclick = async () => { demoState = {}; await saveDemo(); render(); badge(); say('Demo board reset: Whale A and the other 7 whales are back.'); };
 }
