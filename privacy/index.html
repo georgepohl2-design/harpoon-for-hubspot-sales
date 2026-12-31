@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harpoon privacy</title>
+  <meta name="description" content="What Harpoon reads, where it is kept and who it talks to.">
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="../docs/page.css">
+</head>
+<body>
+<main>
+  <a class="top" href="../"><img src="../icons/icon128.png" alt="">Harpoon</a>
+  <h1>Harpoon privacy</h1>
+  <p class="lead">Harpoon keeps your data in your own browser, only reads from HubSpot, and only posts to the Slack channel you choose. If you choose to link Claude, a scrambled copy of your board is kept online for it to read.</p>
+  <p>Last updated: 31 December 2026</p>
+  <h2>What Harpoon stores, and where</h2>
+  <p>Everything is kept in your own Chrome, on your own computer:</p>
+  <ul><li>Your HubSpot sign-in (or your HubSpot key, if you pasted one)</li><li>The link Slack gives Harpoon for posting in the channel you picked, plus the names of that channel and workspace</li><li>Your list of target companies</li><li>In manual mode: the status, owner, deal value and stage you type in</li><li>A copy of the latest data read from HubSpot, including the names of teammates working on your companies, their job titles, and the first name and last initial of contacts who were recently active, so the board opens quickly</li><li>The reasons and notes you type in for deals won and lost, with the name you give. If Slack is connected, they're also posted in your channel</li><li>Your settings, including any names, work emails and job titles you type in for your crew</li><li>If you link Claude: the key to that link, and any notes Claude leaves on your companies</li></ul>
+  <p>There's no Harpoon account. The one thing kept online is a copy of your board for Claude, and only if you link it (see the table). It sits in the Harpoon maker's Cloudflare account, scrambled, without the key that opens it.</p>
+  <h2>Who Harpoon talks to</h2>
+  <div class="wide"><table><tr><th>Where</th><th>Why</th></tr><tr><td>api.hubapi.com (HubSpot)</td><td>Reads your target companies, their owners and deals, the emails, calls and meetings logged on them, and recent marketing activity by their contacts. It also looks up your teammates' job titles by their email address, to choose their picture on the board. Read-only: it never creates, changes or deletes anything. It counts emails but never reads what they say.</td></tr><tr><td>harpoon-signin.georgepohl2.workers.dev (Harpoon's sign-in helper)</td><td>Only when you connect HubSpot, and when that sign-in is renewed. HubSpot requires a secret that can't safely live inside a Chrome extension, so this small helper adds it and passes HubSpot's answer back to you. Your sign-in passes through it, but it doesn't store or log it, and it never sees your companies or deals.</td></tr><tr><td>harpoon-claude.georgepohl2.workers.dev (Harpoon's link to Claude)</td><td>Only if you link Claude. Claude can't see into your Chrome, so a copy of your board is kept here for it to read: your companies, who's working on them, deals, activity (with contacts' first name and last initial) and the reasons and notes for deals won and lost. Never your sign-ins, emails or Slack details. The copy is scrambled, and the key to it isn't kept with it. It's deleted when you press Disconnect, or after 30 days without use. When you ask Claude something, Anthropic handles your chat under its own terms.</td></tr><tr><td>claude.ai (Anthropic)</td><td>Opens when you press Link Claude, so you can add Harpoon there.</td></tr><tr><td>hubspot-logos.com (HubSpot)</td><td>Loads the logos HubSpot has found for your companies, tidies them up and keeps a small copy in your Chrome, so they show beside the names. A logo you add yourself stays in your Chrome too.</td></tr><tr><td>hooks.slack.com (Slack)</td><td>Posts messages to the one channel you connected: when you press send, or for the automatic messages you leave switched on.</td></tr><tr><td>slack.com</td><td>Only when you press Add to Slack, to finish the sign-in. Harpoon can post in that one channel and can't read messages. If you also ask it to match your crew, it looks up teammates' work emails to find who to tag, and nothing else about them.</td></tr><tr><td>fonts.googleapis.com and fonts.gstatic.com (Google Fonts)</td><td>Loads the two typefaces Harpoon uses.</td></tr><tr><td>georgepohl2-design.github.io (Harpoon's website)</td><td>The page HubSpot and Slack send you back to after you approve, and the page behind "Open Harpoon" in Slack. Slack also loads the pictures in the messages from here.</td></tr></table></div>
+  <h2>No tracking</h2>
+  <p>No analytics, no ads, no cookies, and no selling or sharing of data. Harpoon only uses this data to show your board, send your Slack messages and, if you link it, answer your questions in Claude. It follows the <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq">Chrome Web Store User Data Policy</a>, including the Limited Use requirements.</p>
+  <h2>Removing your data</h2>
+  <ul><li>In Harpoon, open <b>Settings</b> and press <b>Disconnect</b> to delete the HubSpot sign-in and the saved HubSpot data.</li><li>To unlink Claude, open <b>Settings</b>, then <b>Claude</b>, and press <b>Disconnect</b>. The online copy is deleted straight away. Then remove Harpoon from your connectors in Claude.</li><li>Removing Harpoon from Chrome deletes everything it stored there. If Claude is linked, disconnect it first; otherwise the online copy goes after 30 days without use.</li><li>To cut it off at the source, uninstall Harpoon from your connected apps in HubSpot, or remove it in Slack.</li></ul>
+  <h2>Questions</h2>
+  <p><a href="https://github.com/georgepohl2-design/harpoon-for-hubspot-sales/issues">Send us a message on GitHub</a>, or use Help and feedback in Harpoon's Settings.</p>
+
+  <footer>Made by the gull. Harpoon is an independent project. It isn't made or endorsed by HubSpot, Slack or Anthropic. <br><a href="../guide/">Set-up guide</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a></footer>
+</main>
+</body>
+</html>

@@ -13,7 +13,7 @@
 <div class="sea" aria-hidden="true"><div class="wave w1"></div><div class="whale"><img src="icons/whale.svg" alt=""></div><div class="wave w2"></div></div>
 
   <header class="topbar">
-    <div class="brandmark"><span class="logo js-logo"></span><b>Harpoon</b></div>
+    <div class="brandmark"><span class="logo js-logo"></span><b>Harpoon</b><span class="co-name" id="coName" hidden></span></div>
     <div class="tvbar"><span id="tvUpdated"></span><span class="clock" id="tvClock"></span></div>
     <button class="btn" id="addBtn" type="button">+ Add accounts</button>
     <button class="btn primary" id="shareBtn" type="button">Share</button>
@@ -30,6 +30,7 @@
     <button class="chip f" data-f="won" aria-pressed="false" type="button"><span class="dot" style="background:var(--won)"></span>Won</button>
     <button class="chip f" data-f="amber" aria-pressed="false" type="button"><span class="dot" style="background:var(--amber)"></span>Being contacted</button>
     <button class="chip f" data-f="red" aria-pressed="false" type="button"><span class="dot" style="background:var(--red)"></span>Not contacted</button>
+    <button class="chip f" data-f="lost" aria-pressed="false" type="button"><span class="dot" style="background:var(--lost)"></span>Lost</button>
     <button class="chip f" data-f="grey" aria-pressed="false" type="button"><span class="dot" style="background:var(--grey)"></span>Not linked</button>
     <button class="chip f" data-f="hot" aria-pressed="false" type="button">🔥 Hot</button>
     <button class="chip f" data-f="cold" aria-pressed="false" type="button">🥶 Getting cold</button>
@@ -49,26 +50,77 @@
   <div class="deck-side">
   <p class="legend" id="legend"></p>
 
-  <footer class="helpfoot">
-    <span>🍾 <b>Message in a bottle:</b> ideas, gripes, or a leak in the hull? We read every one (unless a whale gets to it first).</span>
-    <span class="hf-links"><a data-fb="idea" target="_blank" rel="noopener">💬 Tell us what you think</a><a data-fb="bug" target="_blank" rel="noopener">🛟 Report a problem</a><button type="button" class="linkbtn" data-open="settings-help">❓ Help</button></span>
-  </footer>
   </div>
   </div>
 
+  <footer class="helpfoot">
+    <span>🍾 <b>Message in a bottle</b></span>
+    <span class="hf-links"><a data-fb="idea" target="_blank" rel="noopener">💬 Tell us what you think</a><a data-fb="bug" target="_blank" rel="noopener">🛟 Report a problem</a><button type="button" class="linkbtn" data-open="settings-help">❓ Help</button></span>
+  </footer>
+
   <div class="hc hc-pop" id="pop" hidden></div>
   <div class="segtip" id="segtip" role="tooltip" hidden></div>
+  <div class="hc hc-pop stip" id="stip" role="tooltip" hidden></div>
 </div>
 
 <button class="btn tvexit" id="tvExit" type="button">Exit TV mode (Esc)</button>
 <div class="toast" id="toast" role="status" hidden></div>
 
+<!-- ============ Connect HubSpot ============ -->
+<dialog id="hsDlg" aria-labelledby="hsTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="hsTitle">Connect HubSpot</h2><button class="close" data-close type="button" aria-label="Close">×</button></div>
+    <div class="js-webnote"></div>
+    <div id="hsOff">
+      <div id="hsSign">
+        <p class="small">Press the button and pick your HubSpot account. That's it. Harpoon only ever <b>reads</b>, and only sees what you can see.</p>
+        <button class="btn primary" id="signHs" type="button">Connect HubSpot</button>
+      </div>
+      <details class="help" id="hsKey">
+        <summary>Use a HubSpot key instead (about 2 minutes)</summary>
+        <ol class="ksteps">
+          <li>
+            <h3>Open HubSpot's key page</h3>
+            <button class="btn primary" id="openKeys" type="button">Open it beside Harpoon ↗</button>
+            <p class="small">Pick your account if it asks. In the <b>Name</b> box, type <b>Harpoon</b>. Then press <b>+ Add new scope</b>.</p>
+            <details class="other"><summary>Rather find it yourself?</summary><p class="small">In HubSpot: <b>⚙️ Settings</b> (top right) → <b>Account Management</b> → <b>Integrations</b> → <b>Service Keys</b> → <b>Create service key</b>.</p></details>
+          </li>
+          <li>
+            <h3>Tick five boxes <span class="count" id="scopeCount">0 of 5 copied</span></h3>
+            <p class="small"><b>Copy</b> one here, paste it into <b>Find a scope</b>, tick its box. Then the next one. Your ticks stay put as you go.</p>
+            <div class="scopes" id="scopes">
+              <button class="scope" type="button" data-copy="crm.objects.companies.read"><span class="tick" aria-hidden="true"></span><b>Companies</b><code>crm.objects.companies.read</code><span class="do">Copy</span></button>
+              <button class="scope" type="button" data-copy="crm.objects.deals.read"><span class="tick" aria-hidden="true"></span><b>Deals</b><code>crm.objects.deals.read</code><span class="do">Copy</span></button>
+              <button class="scope" type="button" data-copy="crm.objects.owners.read"><span class="tick" aria-hidden="true"></span><b>Owners</b><code>crm.objects.owners.read</code><span class="do">Copy</span></button>
+              <button class="scope" type="button" data-copy="crm.objects.contacts.read"><span class="tick" aria-hidden="true"></span><b>Contacts</b><code>crm.objects.contacts.read</code><span class="do">Copy</span></button>
+              <button class="scope" type="button" data-copy="sales-email-read"><span class="tick" aria-hidden="true"></span><b>Emails</b><code>sales-email-read</code><span class="do">Copy</span></button>
+            </div>
+            <p class="small">All five ticked? Press the orange <b>Update</b> button.</p>
+          </li>
+          <li>
+            <h3>Paste your key</h3>
+            <p class="small">Press <b>Create</b> (top right) and confirm. Then press <b>Show</b> and <b>Copy</b>, and paste it here. Harpoon connects by itself.</p>
+            <div class="inrow"><input class="field" id="tokenIn" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key: pat-…" aria-label="HubSpot service key"><button class="btn" id="testHs" type="button">Connect</button></div>
+          </li>
+        </ol>
+        <p class="small foot">Harpoon only ever <b>reads</b> from HubSpot. The key stays in this Chrome and is only ever sent to HubSpot. Can't open the key page? Ask whoever looks after HubSpot at your company to make the key for you.</p>
+      </details>
+    </div>
+    <div id="hsResult" role="status"></div>
+  </div>
+</dialog>
+
 <!-- ============ Add accounts ============ -->
 <dialog id="addDlg" aria-labelledby="addTitle">
   <div class="dlg">
     <div class="dlg-head"><h2 id="addTitle">Load your whales</h2><button class="close" data-close type="button" aria-label="Close">×</button></div>
+    <div class="src-pick" role="radiogroup" aria-label="How do you want to add your whales?">
+      <label class="src-opt"><input type="radio" name="src" value="hubspot"><span><b>🔗 Link to HubSpot</b><small>Type a company name and Harpoon finds it in your CRM, with its owner, deals and touches.</small></span></label>
+      <label class="src-opt"><input type="radio" name="src" value="manual"><span><b>✏️ Add them manually</b><small>Type a company name and set its status, owner and deal yourself. No CRM needed.</small></span></label>
+    </div>
+    <div id="addMain">
     <p class="lbl2" id="addIntro">Paste names, upload a CSV, or pull in the companies already ticked as target accounts in HubSpot. Harpoon finds each one in HubSpot and asks you to check anything it isn't sure about.</p>
-    <p class="lbl2">🐋 <b>100 whales is the max.</b> Need more? That's trawling, not harpooning.<br>🔢 <b>List them most important first.</b> New whales join the bottom of your ranking, and you can drag them into place on the board.</p>
+    <p class="lbl2">🐋 <b>Start with about 20 whales. 100 is the max.</b> Need more? That's trawling, not harpooning.<br>🔢 <b>List them most important first.</b> New whales join the bottom of your ranking, and you can drag them into place on the board.</p>
     <div class="seg" role="group" aria-label="How to add accounts" id="addTabs">
       <button type="button" data-pane="paste" aria-pressed="true">📋 Paste names</button>
       <button type="button" data-pane="csv" aria-pressed="false">📄 Upload a CSV</button>
@@ -88,13 +140,14 @@ Acme Logistics,acme.com
 Globex,</pre>
     </div>
     <div class="pane" data-pane="hs" hidden>
-      <p>If your team ticks <b>"Target account"</b> on companies in HubSpot (part of HubSpot's ABM tools), Harpoon can pull them all in one go.</p>
+      <p>If your team ticks <b>"Target account"</b> on companies in HubSpot (part of HubSpot's ABM tools), Harpoon can fetch the list. More than 20? You tick the ones you want, so they don't all swim in at once.</p>
       <div style="margin-top:8px"><button class="btn primary" id="pullBtn" type="button">🎯 Pull my HubSpot target accounts</button></div>
     </div>
     <div class="results" id="results"></div>
     <div class="dlg-foot">
       <span class="count" id="placeCount"></span>
       <button class="btn primary" id="confirmAdd" type="button" disabled>Add to Harpoon</button>
+    </div>
     </div>
   </div>
 </dialog>
@@ -113,30 +166,53 @@ Globex,</pre>
 <dialog id="shareDlg" aria-labelledby="shareTitle">
   <div class="dlg">
     <div class="dlg-head"><h2 id="shareTitle">Share the hunt</h2><button class="close" data-close type="button" aria-label="Close">×</button></div>
-    <p class="lbl2" id="shareIntro">This is exactly what your team will see in Slack.</p>
-    <div class="preview"><div class="ava js-logo"></div><div class="body"><div class="who">Harpoon<em>APP</em></div><div id="sharePreview" class="body"></div></div></div>
     <div id="shareNote"></div>
-    <div class="dlg-foot"><span class="lbl2" id="shareWhere"></span><button class="btn" id="copyRecap" type="button">📋 Copy text</button><button class="btn primary" id="sendNow" type="button">Send to Slack now</button></div>
-    <section class="snap-box" aria-labelledby="snapTitle">
-      <h3 id="snapTitle">📸 Snapshot image</h3>
-      <p class="small">A tidy picture of the hunt for your 1:1, your sales manager or CRO, or a LinkedIn post.</p>
-      <canvas id="snapCanvas" aria-label="Snapshot of your whales: totals, pipeline and top five"></canvas>
-      <div class="snap-acts">
-        <label class="small snap-hide"><input type="checkbox" id="snapHide"> Hide company names (for posting in public)</label>
-        <button class="btn" id="snapCopy" type="button">Copy image</button>
-        <button class="btn primary" id="snapSave" type="button">Download image</button>
-      </div>
-    </section>
     <section class="sched-box" aria-labelledby="schedTitle">
       <h3 id="schedTitle">🔔 Send it automatically</h3>
-      <div class="freq" role="radiogroup" aria-label="How often">
-        <label><input type="radio" name="freq" value="daily"> <span><b>Every weekday morning</b><small>The short version: tally, hot and cold, next to hunt</small></span></label>
-        <label><input type="radio" name="freq" value="weekly"> <span><b>Every Monday</b><small>The full rundown, with who's doing what</small></span></label>
-        <label><input type="radio" name="freq" value="off"> <span><b>Off</b><small>Only when I press Send</small></span></label>
+      <p class="lbl2" id="shareIntro"></p>
+      <div class="msgs" id="msgTabs">
+        <div class="msg" data-card="daily"><input type="checkbox" role="switch" class="sw" id="dailyIn" aria-label="Send Daily hunt automatically"><button type="button" data-msg="daily"><img class="em" src="icons/em-spyglass.svg" alt=""><span><b>Daily hunt</b><small id="when-daily"></small></span></button></div>
+        <div class="msg" data-card="status"><input type="checkbox" role="switch" class="sw" id="statusOn" aria-label="Send Crew status automatically"><button type="button" data-msg="status"><img class="em" src="icons/em-wheel.svg" alt=""><span><b>Crew status</b><small id="when-status"></small></span></button></div>
+        <div class="msg" data-card="win"><input type="checkbox" role="switch" class="sw" id="winsIn" aria-label="Send Deal won automatically"><button type="button" data-msg="win"><img class="em" src="icons/em-treasure.svg" alt=""><span><b>Deal won</b><small id="when-win"></small></span></button></div>
+        <div class="msg" data-card="lost"><input type="checkbox" role="switch" class="sw" id="lossIn" aria-label="Send Deal lost automatically"><button type="button" data-msg="lost"><img class="em" src="icons/em-away.svg" alt=""><span><b>Deal lost</b><small id="when-lost"></small></span></button></div>
       </div>
-      <div class="inrow"><label for="shareTime" class="lbl2" style="font-weight:600">Time</label><input class="field" id="shareTime" type="time" style="flex:0 0 130px"><span class="small" id="shareNext"></span></div>
-      <p class="small">The schedule runs inside Chrome, so it only goes out while Chrome is open. If Chrome was closed at that time, it goes out as soon as you next open Chrome.</p>
     </section>
+    <section class="msg-panel" id="msgPanel" aria-labelledby="msgTitle">
+      <div><h3 id="msgTitle"></h3><p class="lbl2" id="msgAbout"></p></div>
+      <div class="inrow" id="whenRow"><label for="shareTime" class="lbl2 when-l">Goes out</label><select id="statusIn" class="field" aria-label="How often to send Crew status"><option value="weekly">Every Monday</option><option value="fortnightly">Every 2 weeks, on Monday</option><option value="monthly">First Monday of the month</option></select><span class="lbl2" id="whenAt"></span><input class="field" id="shareTime" type="time"><span class="small" id="shareNext"></span></div>
+      <div class="seg" id="winSizes" role="group" aria-label="How big a whale" hidden><button type="button" data-size="any">Any whale</button><button type="button" data-size="top">Big whale</button><button type="button" data-size="moby">Moby Dick</button></div>
+      <div class="preview"><div class="ava"><img src="icons/whale-emoji.png" alt=""></div><div class="body"><div class="who">Harpoon<em>APP</em></div><div id="sharePreview" class="body"></div></div></div>
+      <p class="small" id="quietNote" hidden>🌊 A quiet day. On days like this Harpoon doesn't send the daily hunt by itself.</p>
+      <p class="small" id="exampleNote" hidden>This is an example with made-up whales. The real one uses yours.</p>
+      <div id="sendErr" role="status"></div>
+      <div class="dlg-foot" id="msgFoot"><span class="lbl2" id="shareWhere"></span><button class="btn" id="copyRecap" type="button">📋 Copy text</button><button class="btn primary" id="sendNow" type="button">Send to Slack now</button></div>
+      <section class="snap-box" id="snapBox" aria-labelledby="snapTitle">
+        <h3 id="snapTitle">📸 Snapshot image</h3>
+        <p class="small">The same story in one picture, for your 1:1, your sales manager or CRO, or a LinkedIn post. Slack gets the words; the picture is yours to share.</p>
+        <canvas id="snapCanvas" aria-label="Snapshot of your whales: totals, pipeline and top five"></canvas>
+        <div class="snap-acts">
+          <label class="small snap-hide"><input type="checkbox" id="snapHide"> Hide company names (for posting in public)</label>
+          <button class="btn" id="snapCopy" type="button">Copy image</button>
+          <button class="btn primary" id="snapSave" type="button">Download image</button>
+        </div>
+      </section>
+    </section>
+    <p class="small">Harpoon runs inside Chrome, so messages only go out while Chrome is open. Anything missed goes out as soon as you next open Chrome. Sharing a channel? Only one of you needs these on.</p>
+  </div>
+</dialog>
+
+<!-- ============ Slack is connected: which messages don't you want? ============ -->
+<dialog id="notifyDlg" class="dlg-mid" aria-labelledby="nfTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="nfTitle">Your Slack messages</h2><button class="close" data-close type="button" aria-label="Close">×</button></div>
+    <p class="lbl2" id="nfIntro"></p>
+    <div class="freq">
+      <label><input type="checkbox" id="nfWins"> <img class="em" src="icons/em-treasure.svg" alt=""><span><b>Deal won</b><small>An animated celebration within a minute or two of the win</small></span></label>
+      <label><input type="checkbox" id="nfDaily"> <img class="em" src="icons/em-spyglass.svg" alt=""><span><b>Daily hunt</b><small id="nfDailyWhen"></small></span></label>
+      <label><input type="checkbox" id="nfStatus"> <img class="em" src="icons/em-wheel.svg" alt=""><span><b>Crew status</b><small id="nfStatusWhen"></small></span><select id="nfFreq" class="field" aria-label="How often to send Crew status"><option value="weekly">Every Monday</option><option value="fortnightly">Every 2 weeks, on Monday</option><option value="monthly">First Monday of the month</option></select></label>
+      <label><input type="checkbox" id="nfLoss"> <img class="em" src="icons/em-away.svg" alt=""><span><b>Deal lost</b><small>Which whale got away and why, within a minute or two</small></span></label>
+    </div>
+    <div class="dlg-foot"><span class="small">Change these any time in ⚙️ Settings.</span><button class="btn primary" id="nfDone" type="button">Set sail</button></div>
   </div>
 </dialog>
 
@@ -172,6 +248,58 @@ Globex,</pre>
   </div>
 </dialog>
 
+<!-- ============ One of the tiles along the top, in full ============ -->
+<dialog id="ovDlg" aria-labelledby="ovTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="ovTitle"></h2><button class="close" data-close type="button" aria-label="Close">×</button></div>
+    <div class="wl-figs" id="ovFigs"></div>
+    <div id="ovList"></div>
+  </div>
+</dialog>
+
+<!-- ============ Wins and losses ============ -->
+<dialog id="wlDlg" aria-labelledby="wlTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="wlTitle">Wins and losses</h2><button class="close" data-close type="button" aria-label="Close">×</button></div>
+    <div class="wl-figs" id="wlFigs"></div>
+    <div class="seg" id="wlTabs" role="group" aria-label="Won or lost"></div>
+    <section class="wl-box" id="wlWhy"></section>
+    <div id="wlList"></div>
+    <p class="small" id="wlNote"></p>
+  </div>
+</dialog>
+
+<!-- ============ Why did we win or lose it? ============ -->
+<dialog id="whyDlg" class="dlg-mid" aria-labelledby="whyTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="whyTitle"></h2><button class="close" data-close type="button" aria-label="Ask me later">×</button></div>
+    <div id="whyWho" class="ob-who-pick" hidden><p class="lbl2">Harpoon asks each person why their own deals were won or lost. You only pick once, and you can change it in Settings.</p><div class="why-people" id="whyPeople"></div></div>
+    <div id="whyForm">
+      <p class="lbl2" id="whyDeal"></p>
+      <div class="wl-box" id="whySoFar" hidden></div>
+      <div class="ed-field" id="whyPickBox"><span class="ed-lbl" id="whyQ"></span><div class="why-pick" id="whyPick" role="radiogroup" aria-labelledby="whyQ"></div></div>
+      <div class="ed-field"><label for="whyText" id="whyTextLbl"></label><textarea id="whyText" rows="3" maxlength="300" placeholder="What would help the crew next time?"></textarea></div>
+      <div class="ed-field" id="whyByBox"><label for="whyBy">Who's adding this?</label><input class="field" id="whyBy" list="whyNames" maxlength="60" autocomplete="off" placeholder="Your name"><datalist id="whyNames"></datalist></div>
+      <div class="dlg-foot"><span class="lbl2" id="whyNote"></span><button class="btn" type="button" data-close id="whyLater">Ask me later</button><button class="btn primary" id="whySave" type="button" disabled>Save</button></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- ============ A company's logo ============ -->
+<dialog id="logoDlg" class="dlg-mid" aria-labelledby="logoTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="logoTitle"></h2><button class="close" data-close type="button" aria-label="Close">×</button></div>
+    <div class="logo-pick"><span id="logoNow"></span><div>
+      <label class="btn">Choose a picture<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="sr"></label>
+      <button class="btn ghost" type="button" id="logoHub">Use HubSpot's logo</button>
+      <button class="btn ghost" type="button" id="logoLetter">Show a letter instead</button>
+    </div></div>
+    <p class="errline" id="logoErr" role="alert"></p>
+    <p class="small">The picture stays in this Chrome. Nothing changes in HubSpot.</p>
+    <div class="dlg-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" id="logoSave" type="button">Save</button></div>
+  </div>
+</dialog>
+
 <!-- ============ Update a whale (manual mode) ============ -->
 <dialog id="editDlg" class="dlg-mid" aria-labelledby="editTitle">
   <div class="dlg">
@@ -184,6 +312,7 @@ Globex,</pre>
         <label class="ed-s s-amber"><input type="radio" name="edS" value="amber"><span><i>🔭</i>Being contacted</span></label>
         <label class="ed-s s-cold"><input type="radio" name="edS" value="cold"><span><i>🥶</i>Getting cold</span></label>
         <label class="ed-s s-red"><input type="radio" name="edS" value="red"><span><i>👀</i>Not contacted</span></label>
+        <label class="ed-s s-lost"><input type="radio" name="edS" value="lost"><span><i>🌊</i>Lost</span></label>
       </div>
       <p class="small ed-key">🔥 <b>Hot:</b> you're talking to them a lot. 🥶 <b>Getting cold:</b> you've been in touch, but they've gone quiet.</p>
     </div>
@@ -198,52 +327,46 @@ Globex,</pre>
 </dialog>
 
 <!-- ============ Settings ============ -->
+<dialog id="claudeDlg" class="dlg-mid" aria-labelledby="clTitle">
+  <div class="dlg">
+    <div class="dlg-head"><img src="icons/logo-claude.svg" alt="" width="34" height="34"><h2 id="clTitle">Link your Claude</h2><button class="close" data-close type="button" aria-label="Close">×</button></div>
+    <p>Then talk to it in your own Claude chat. Claude can:</p>
+    <ul class="ticks"><li><b>See</b> your whales, who’s on them, and why you won or lost</li><li><b>Tell you</b> who’s hot and who’s going cold</li><li><b>Add</b> whales and leave notes on them, when you ask</li></ul>
+    <p>Claude opens in a new tab with Harpoon filled in. Press <b>Add</b>, then <b>Connect</b>, then <b>Allow</b>.</p>
+    <p class="small">While it’s linked, a scrambled copy of your board is kept online for Claude to read. Disconnect any time and it’s deleted. On a company Claude plan, an owner may need to add Harpoon first.</p>
+    <p class="small">Nothing filled in? <button class="linkbtn" id="clCopy" type="button">Copy Harpoon’s address</button></p>
+    <div class="dlg-foot"><button class="btn" id="clSkipIt" type="button">Skip for now</button><button class="btn primary" id="clGoIt" type="button">Link Claude</button></div>
+  </div>
+</dialog>
+
 <dialog id="settingsDlg" aria-labelledby="setTitle">
   <div class="dlg">
     <div class="dlg-head"><span class="logo js-logo" style="width:36px;height:36px;display:block"></span><h2 id="setTitle">Settings</h2><button class="close" data-close type="button" aria-label="Close">×</button></div>
-    <div id="webNote"></div>
+    <div class="js-webnote"></div>
 
-    <section class="set-sec">
-      <h3>Where your whales come from</h3>
-      <div class="src-pick" role="radiogroup" aria-label="Where your whales come from">
-        <label class="src-opt"><input type="radio" name="src" value="hubspot"><span><b>🔗 HubSpot</b><small>Harpoon reads your CRM: owners, deals, emails, calls and meetings. Read-only.</small></span></label>
-        <label class="src-opt"><input type="radio" name="src" value="manual"><span><b>✏️ Manual, no CRM</b><small>You set each whale's status, owner, deal value and stage on the board. Nothing to connect.</small></span></label>
+    <details class="set-sec fold" id="connSec">
+      <summary><h3>Connections</h3><span class="cst" id="connSt"></span></summary>
+      <div class="conns" id="conns">
+      <details class="conn" id="connHs">
+        <summary><img class="cx" src="icons/logo-hubspot.png" alt=""><b>HubSpot</b><span class="cst"></span></summary>
+        <div class="conn-in">
+        <div id="hsNot" class="inrow"><button class="btn primary" type="button" data-open="hubspot">Connect HubSpot</button><button class="linkbtn" id="useKey" type="button" hidden>Use a key instead</button></div>
+      <div id="hsOn" class="inrow" hidden>
+        <span class="small">Read-only. Harpoon never changes anything in HubSpot.</span>
+        <button class="btn small" id="disconnect" type="button">Disconnect</button>
       </div>
-    </section>
-
-    <section class="set-sec" id="manSec" hidden>
-      <h3>Deal stages</h3>
-      <p class="lbl2">One per line, in order. They start as HubSpot's default sales pipeline, so your board lines up if you connect HubSpot later. Won is set with the 🎯 Won status.</p>
-      <textarea id="stagesIn" rows="5" aria-label="Deal stages, one per line"></textarea>
-      <div class="inrow"><button class="btn small" id="stagesReset" type="button">Use HubSpot's default stages</button></div>
-    </section>
-
-    <section class="set-sec" id="hsSec">
-      <h3>Connect HubSpot</h3>
-      <p class="lbl2">Harpoon only ever <b>reads</b> from HubSpot. Your key stays in this Chrome and is only ever sent to HubSpot.</p>
-      <details class="help">
-        <summary>How to get a HubSpot key (about 5 minutes, needs a HubSpot Super Admin)</summary>
-        <ol>
-          <li>In HubSpot, open <b>Settings</b> (the cog) → <b>Integrations</b> → <b>Service Keys</b>. Not there? Try <b>Development</b> → <b>Keys</b> → <b>Service keys</b>.</li>
-          <li>Press <b>Create service key</b> and call it <b>Harpoon</b>.</li>
-          <li>Press <b>Add new scope</b> and tick these four, all <b>Read</b>: <code>crm.objects.companies.read</code>, <code>crm.objects.deals.read</code>, <code>crm.objects.owners.read</code> and <code>crm.objects.contacts.read</code> (HubSpot uses that last one to unlock emails, calls and meetings).</li>
-          <li>Press <b>Create</b>, then copy the key and paste it below.</li>
-          <li>Already have a HubSpot private app? Its access token works here too.</li>
-        </ol>
+        </div>
       </details>
-      <label for="tokenIn">HubSpot service key</label>
-      <div class="inrow"><input class="field" id="tokenIn" type="password" autocomplete="off" spellcheck="false" placeholder="pat-…"><button class="btn primary" id="testHs" type="button">Test &amp; connect</button><button class="btn danger" id="disconnect" type="button">Disconnect</button></div>
-      <div id="hsResult"></div>
-    </section>
-
-    <section class="set-sec">
-      <h3>Connect Slack</h3>
-      <div id="slackOff">
+      <details class="conn" id="connSlack">
+        <summary><img class="cx" src="icons/logo-slack.png" alt=""><b>Slack</b><span class="cst"></span></summary>
+        <div class="conn-in">
+        <div id="slackOff">
         <p class="small">Press the button, pick a channel, press <b>Allow</b>. That's it. Harpoon can only post in the channel you pick. It can't read your messages.</p>
         <button class="btn primary" id="addSlack" type="button">Add to Slack</button>
       </div>
       <div id="slackOn" class="inrow" hidden>
         <span class="okline" id="slackWhere"></span>
+        <button class="btn small" id="slackPick" type="button">Choose messages</button>
         <button class="btn small" id="slackHello" type="button">Send a test</button>
         <button class="btn small" id="slackChange" type="button">Change channel</button>
         <button class="btn small" id="slackDrop" type="button">Disconnect</button>
@@ -261,14 +384,30 @@ Globex,</pre>
         <label for="hookIn">Slack webhook link</label>
         <div class="inrow"><input class="field" id="hookIn" type="password" autocomplete="off" spellcheck="false" placeholder="https://hooks.slack.com/services/…"><button class="btn" id="testSlack" type="button">Save &amp; send test message</button></div>
       </details>
-    </section>
+        </div>
+      </details>
+      <details class="conn" id="connClaude">
+        <summary><img class="cx" src="icons/logo-claude.svg" alt=""><b>Claude</b><span class="cst"></span></summary>
+        <div class="conn-in">
+          <div id="clOff">
+            <p class="small">Talk to Claude about your whales, in your own Claude chat.</p>
+            <div class="inrow"><button class="btn primary" id="clLink" type="button">Link Claude</button><button class="linkbtn" id="clTry" type="button">Try it in the sandbox</button></div>
+          </div>
+          <div id="clOnIn" hidden>
+            <span class="small">In your Claude chat, try asking:</span>
+            <ul class="asks"><li>“Which whales are going cold?”</li><li>“Add Acme Logistics to my Harpoon board.”</li><li>“What do our wins have in common?”</li></ul>
+            <div class="inrow"><button class="btn small" id="clOpenIt" type="button">Open Claude</button><button class="btn small" id="clDrop" type="button">Disconnect</button><span class="small" id="clUsed"></span></div>
+          </div>
+        </div>
+      </details>
+      </div>
+    </details>
 
-
-    <section class="set-sec">
-      <h3>Tag people in Slack</h3>
-      <label class="inrow" style="font-weight:500"><input type="checkbox" id="mentionsIn"> Tag the account owner in "Next to hunt"</label>
-      <p class="small">To really ping someone, Harpoon needs their Slack member ID: in Slack, click their name → <b>⋮</b> → <b>Copy member ID</b>. Without it, Harpoon just writes their name.</p>
-      <div class="ids" id="idsList"></div>
+    <section class="set-sec" id="manSec" hidden>
+      <h3>Deal stages</h3>
+      <p class="lbl2">One per line, in order. They start as HubSpot's default sales pipeline, so your board lines up if you connect HubSpot later. Won is set with the 🎯 Won status.</p>
+      <textarea id="stagesIn" rows="5" aria-label="Deal stages, one per line"></textarea>
+      <div class="inrow"><button class="btn small" id="stagesReset" type="button">Use HubSpot's default stages</button></div>
     </section>
 
     <section class="set-sec" id="hotSec">
@@ -277,10 +416,12 @@ Globex,</pre>
         <span>🔥 Hot = at least <input class="field" id="hotT" type="number" min="1" max="99"> touches and a touch in the last <input class="field" id="hotD" type="number" min="1" max="365"> days</span>
         <span>🥶 Getting cold = no touch for <input class="field" id="coldD" type="number" min="1" max="999"> days</span>
       </div>
+      <p class="small">A touch is an email, call or meeting your team logged, or marketing activity: a form, an email click, an ad click or a website visit. Newsletter opens show in the ship's log but don't count, because some email apps open everything by themselves.</p>
     </section>
 
-    <section class="set-sec">
-      <h3>Look</h3>
+    <details class="set-sec fold" id="lookSec">
+      <summary><h3>Look</h3></summary>
+      <div class="inrow"><label for="coIn" class="lbl2" style="font-weight:600">Company name</label><input class="field" id="coIn" maxlength="40" placeholder="Shown at the top of your board" style="flex:0 1 300px"></div>
       <div class="inrow">
         <label for="curIn" class="lbl2" style="font-weight:600">Currency</label>
         <select id="curIn"><option>£</option><option>$</option><option>€</option></select>
@@ -291,10 +432,31 @@ Globex,</pre>
         <label for="huntIn" class="lbl2" style="font-weight:600">Harpoon is for</label>
         <select id="huntIn"><option value="team">My team (Slack briefing for the crew)</option><option value="solo">Just me (an SDR, BDR or AE's own whales)</option></select>
       </div>
-    </section>
+    </details>
 
-    <section class="set-sec" id="helpSec">
-      <h3>Help and feedback</h3>
+    <details class="set-sec fold" id="crewSec">
+      <summary><h3>Your crew</h3></summary>
+      <div class="inrow" id="meRow"><label for="meIn">You are</label><select id="meIn" class="field" style="flex:0 1 240px"></select></div>
+      <div class="crew" id="crewList"></div>
+      <div class="inrow"><button class="btn" type="button" id="mateAdd" aria-expanded="false" aria-controls="mateForm">+ Add crew member</button><button class="btn" type="button" id="mateMatch" hidden><img class="cx" src="icons/logo-slack.png" alt=""> Match everyone to Slack</button></div>
+      <div class="mate-form" id="mateForm" hidden>
+        <label>Work email<input class="field" id="mateMail" type="email" maxlength="120" autocomplete="off" spellcheck="false" placeholder="sam@company.com"></label>
+        <label>Name<input class="field" id="mateName" maxlength="60" autocomplete="off" placeholder="Harpoon works it out"></label>
+        <label>Job title<input class="field" id="mateJob" maxlength="80" autocomplete="off" placeholder="Optional"></label>
+        <button class="btn primary" type="button" id="mateSave">Add</button>
+        <label class="mate-inv"><input type="checkbox" id="mateInv" checked> Write them an invite (opens in your email, you press send)</label>
+        <p class="errline" id="mateErr" role="alert"></p>
+      </div>
+      <p class="small" id="crewNote"></p>
+      <div id="tagRow">
+        <label class="inrow" style="font-weight:500"><input type="checkbox" id="mentionsIn"> Tag people in Slack when their whale is getting away, or when they win a deal</label>
+        <p class="small" id="matchNote" hidden>Harpoon finds people in Slack by their work email. Slack asks for your OK the first time.</p>
+        <p class="small" id="sidNote">To find a Slack ID, click the person's name in Slack, then <b>⋮</b>, then <b>Copy member ID</b>.</p>
+      </div>
+    </details>
+
+    <details class="set-sec fold" id="helpSec">
+      <summary><h3>Help and feedback</h3></summary>
       <p class="lbl2">🍾 Got an idea, a gripe, or spotted a leak in the hull? Toss a message in a bottle. Every one gets read, and the best ideas get built.</p>
       <div class="inrow">
         <a class="btn" data-fb="idea" target="_blank" rel="noopener">💬 Tell us what you think</a>
@@ -302,17 +464,14 @@ Globex,</pre>
         <a class="btn ghost" data-fb="guide" target="_blank" rel="noopener">📖 Read the guide</a>
       </div>
       <p class="small" id="fbNote">These open a short form on GitHub (free account needed), so you can see the reply.</p>
-    </section>
+    </details>
 
-    <section class="set-sec" id="clearSec">
-      <h3>Start fresh</h3>
-      <div class="inrow"><button class="btn danger" id="clearBoard" type="button">🧹 Clear all whales</button><span class="small">Throws every whale back so you can start again. You can undo it straight after.</span></div>
-    </section>
-
-    <section class="set-sec" id="demoSec">
-      <h3>Demo data</h3>
-      <div class="inrow"><button class="btn" id="resetDemo" type="button">Reset the demo board</button><span class="small">Brings back the 8 made-up whales.</span></div>
-    </section>
+    <details class="set-sec fold" id="moreSec">
+      <summary><h3>Sandbox and starting fresh</h3></summary>
+      <div class="inrow" id="sandSec"><button class="btn" id="sandBtn" type="button">Open the sandbox</button><span class="small" id="sandNote"></span></div>
+      <div class="inrow" id="clearSec"><button class="btn danger" id="clearBoard" type="button">🧹 Clear all whales</button><span class="small">Throws every whale back so you can start again. You can undo it straight after.</span></div>
+      <div class="inrow" id="demoSec"><button class="btn" id="resetDemo" type="button">Reset the demo board</button><span class="small">Brings back the 8 made-up whales.</span></div>
+    </details>
   </div>
 </dialog>
 

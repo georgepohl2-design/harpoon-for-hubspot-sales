@@ -1,0 +1,19 @@
+/* the plain pages: set-up guide, privacy, terms */
+:root { --violet: #6E3BD8; --bg: #FAF5EA; --card: #FFFDF8; --ink: #1F1A2E; --muted: #5B5469; --line: #E4DAC8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 17px/1.6 Inter, system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 28px 20px 70px; }
+.top { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--violet); font: 700 26px/1 Fredoka, system-ui, sans-serif; }
+.top img { width: 48px; height: 48px; }
+h1 { font: 700 clamp(32px, 6vw, 44px)/1.1 Fredoka, system-ui, sans-serif; margin: 30px 0 8px; text-wrap: balance; }
+h2 { font: 700 26px/1.2 Fredoka, system-ui, sans-serif; color: var(--violet); margin: 44px 0 8px; }
+p, ul, ol { margin: 10px 0; } li { margin: 6px 0; } ul, ol { padding-left: 24px; }
+.lead { font-size: 19px; color: var(--muted); }
+a { color: var(--violet); }
+a:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
+figure { margin: 18px 0; } figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 12px; }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.note { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.wide { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 15px; background: var(--card); border-radius: 12px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }

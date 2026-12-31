@@ -1,0 +1,27 @@
+{
+  "uid": "harpoon_app",
+  "type": "app",
+  "config": {
+    "name": "Harpoon",
+    "description": "See your target accounts as one board: the whales you've won, the ones you're chasing and the ones still to hunt. Read-only: Harpoon never changes anything in HubSpot.",
+    "logo": "/app/app-logo.png",
+    "distribution": "marketplace",
+    "isUserLevel": true,
+    "auth": {
+      "type": "oauth",
+      "redirectUrls": ["https://georgepohl2-design.github.io/harpoon-for-hubspot-sales/open/"],
+      "requiredScopes": [
+        "oauth",
+        "crm.objects.companies.read",
+        "crm.objects.deals.read",
+        "crm.objects.owners.read",
+        "crm.objects.contacts.read",
+        "crm.objects.emails.read"
+      ],
+      "optionalScopes": [],
+      "conditionallyRequiredScopes": []
+    },
+    "permittedUrls": { "fetch": ["https://api.hubapi.com"], "iframe": [], "img": [] },
+    "support": { "documentationUrl": "https://georgepohl2-design.github.io/harpoon-for-hubspot-sales/", "supportUrl": "https://georgepohl2-design.github.io/harpoon-for-hubspot-sales/" }
+  }
+}

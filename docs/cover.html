@@ -9,14 +9,15 @@
   html, body { margin: 0; }
   body { width: 1600px; height: 900px; overflow: hidden; position: relative; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center;
     background: radial-gradient(1200px 500px at 50% -10%, #8A5CF0 0%, rgba(138,92,240,0) 70%), #5F2FC7; }
-  header { display: flex; align-items: center; gap: 18px; margin-top: 34px; }
+  header { display: flex; align-items: center; gap: 18px; margin-top: 26px; }
   header img { width: 84px; height: 84px; background: #FAF5EA; border-radius: 50%; box-shadow: 0 6px 18px -8px rgba(0,0,0,.4); }
   h1 { margin: 0; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 72px; line-height: 1; color: #fff; letter-spacing: .5px; }
   p.hook { margin: 14px 0 0; font: 700 46px/1 Fredoka, sans-serif; color: #FFD66B; letter-spacing: .3px; }
   p.tag { margin: 16px 0 0; max-width: 1120px; text-align: center; color: #F3EDFD; font-size: 27px; line-height: 1.38; font-weight: 500; text-wrap: balance; }
+  p.for { margin: 12px 0 0; color: #fff; font: 700 22px/1.3 Inter, sans-serif; }
   p.tag b { color: #fff; font-weight: 700; }
   p.tag em { font-style: normal; font-weight: 700; color: #2A1660; background: #FFD66B; border-radius: 10px; padding: 0 10px; white-space: nowrap; }
-  .frame { position: absolute; left: 100px; top: 312px; width: 1400px; height: 640px; border-radius: 18px 18px 0 0; overflow: hidden; background: #FAF5EA;
+  .frame { position: absolute; left: 100px; top: 340px; width: 1400px; height: 640px; border-radius: 18px 18px 0 0; overflow: hidden; background: #FAF5EA;
     box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 30px 70px -20px rgba(20,5,60,.6); }
   .bar { height: 30px; background: #EEE7DA; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
   .bar i { width: 11px; height: 11px; border-radius: 50%; background: #D8CFC0; display: block; }
@@ -26,10 +27,11 @@
 </head>
 <body>
   <header><img src="../icons/harpoon-512.png" alt=""><h1>Harpoon</h1></header>
-  <p class="hook">Harpoon that whale!</p>
-  <p class="tag">A <b>free</b> Chrome extension for HubSpot that helps sales and marketing teams focus on their most important companies <em>(whales)</em></p>
-  <div class="frame"><div class="bar"><i></i><i></i><i></i></div><div class="clip"><iframe src="../board.html?clean&cover"></iframe></div></div>
+  <p class="hook">All hands on deck!</p>
+  <p class="tag">A <b>free</b> Chrome extension for sales and marketing teams<br>to help close their most important companies <em>(whales)</em></p>
+  <p class="for">Built for teams using HubSpot, Slack and Claude</p>
+  <div class="frame"><div class="bar"><i></i><i></i><i></i></div><div class="clip"><iframe scrolling="no" src="../board.html?clean&cover"></iframe></div></div>
 <!-- for the picture: no scrollbar, and wait for the win animation to finish -->
-<script>const f=document.querySelector('iframe');f.addEventListener('load',()=>setTimeout(()=>{const d=f.contentDocument,s=d.createElement('style');s.textContent='::-webkit-scrollbar{display:none}';d.head.append(s);setTimeout(()=>{document.title='ready'},400)},2500));</script>
+<script>const f=document.querySelector('iframe');f.addEventListener('load',()=>setTimeout(()=>{const d=f.contentDocument,s=d.createElement('style');s.textContent='html{overflow:hidden!important}';d.head.append(s);setTimeout(()=>{document.title='ready'},400)},2500));</script>
 </body>
 </html>

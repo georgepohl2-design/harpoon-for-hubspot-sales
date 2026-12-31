@@ -3,7 +3,7 @@
   "name": "Harpoon: Target Account Board",
   "short_name": "Harpoon",
   "version": "0.1.0",
-  "description": "A free Chrome extension for HubSpot that helps sales and marketing teams focus on their most important companies (whales).",
+  "description": "A free Chrome extension for sales and marketing teams to help close their most important companies. For HubSpot, Slack and Claude.",
   "action": {
     "default_title": "Harpoon",
     "default_icon": {
@@ -27,12 +27,18 @@
   "host_permissions": [
     "https://api.hubapi.com/*",
     "https://hooks.slack.com/*",
-    "https://slack.com/api/*"
+    "https://slack.com/api/*",
+    "https://*.hubspot-logos.com/*"
   ],
   "content_scripts": [
     {
       "matches": ["https://georgepohl2-design.github.io/harpoon-for-hubspot-sales/open/*"],
       "js": ["content/open-link.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://harpoon-claude.georgepohl2.workers.dev/authorize*"],
+      "js": ["content/claude-link.js"],
       "run_at": "document_start"
     }
   ]

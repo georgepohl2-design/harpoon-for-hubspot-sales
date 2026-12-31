@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Harpoon with HubSpot</title>
+  <meta name="description" content="How to install Harpoon, connect it to HubSpot, use it, and disconnect it.">
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="../docs/page.css">
+</head>
+<body>
+<main>
+  <a class="top" href="../"><img src="../icons/icon128.png" alt="">Harpoon</a>
+  <h1>Set up Harpoon with HubSpot</h1>
+  <p class="lead">Harpoon puts the companies you most want to win (your whales) on one board, using what's already in HubSpot. Set-up takes a few minutes.</p>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>Google Chrome on a computer.</li>
+    <li>A HubSpot login that can see companies, contacts and deals. If HubSpot says you can't connect apps, ask your HubSpot admin.</li>
+    <li>A list of the companies you want to win. We suggest starting with 20. The limit is 100.</li>
+  </ul>
+
+  <h2>1. Install Harpoon</h2>
+  <ol>
+    <li>Harpoon is coming soon to the Chrome Web Store. Until then, <a href="https://github.com/georgepohl2-design/harpoon-for-hubspot-sales#install-it-no-coding-needed-about-5-minutes">install it yourself in about 5 minutes</a>.</li>
+    <li>Click the puzzle piece beside Chrome's address bar, then the pin beside <b>Harpoon</b>.</li>
+    <li>Click the whale. The board opens with made-up companies, so you can look around first.</li>
+  </ol>
+
+  <h2>2. Connect HubSpot</h2>
+  <ol>
+    <li>Press <b>Connect HubSpot</b> in the welcome steps.</li>
+    <li>Pick your HubSpot account.</li>
+    <li>Check what Harpoon can read, then approve it. You come straight back to your board.</li>
+  </ol>
+  <figure><img src="../docs/guide-connect.png" alt="Harpoon's welcome steps, with the Connect HubSpot button"><figcaption>The Connect HubSpot button is the first welcome step.</figcaption></figure>
+  <p class="note"><b>Seeing a warning about an unverified app?</b> HubSpot shows it for new apps it hasn't reviewed yet, and Harpoon is new. Harpoon can only read, never change anything. If you'd rather check first, read <a href="../privacy/">what it reads and where it goes</a>.</p>
+
+  <h2>3. Add your whales</h2>
+  <ol>
+    <li>Press <b>+ Add accounts</b>.</li>
+    <li>Paste company names or websites, most important first. You can also upload a CSV file, or bring in the companies marked as target accounts in HubSpot.</li>
+    <li>Harpoon finds each one in HubSpot. Check the matches and add them.</li>
+  </ol>
+
+  <h2>4. Connect Slack (if you want messages)</h2>
+  <ol>
+    <li>Press <b>Add to Slack</b>, pick a channel and press <b>Allow</b>.</li>
+    <li>Untick any messages you don't want. You can change this any time under <b>Share</b>.</li>
+  </ol>
+  <p>Messages go out while Chrome is open on your computer.</p>
+
+  <h2>5. Link Claude (if you use it)</h2>
+  <ol>
+    <li>Press <b>Link Claude</b> in the welcome steps, or in <b>Settings</b> under <b>Connections</b>. Claude opens with Harpoon filled in.</li>
+    <li>Press <b>Add</b>, then <b>Connect</b>, then <b>Allow</b>.</li>
+    <li>In your Claude chat, ask something like "Which whales are going cold?"</li>
+  </ol>
+  <p>Claude can read your board, and add whales or leave notes when you ask. It can't change anything in HubSpot or post in Slack. While it's linked, a scrambled copy of your board is kept online for Claude to read. On a company Claude plan, an owner may need to add Harpoon first.</p>
+
+  <h2>Using the board</h2>
+  <figure><img src="../docs/guide-board.png" alt="The Harpoon board with eight made-up companies in green, amber and red"><figcaption>Green is won, amber is being contacted, red is not contacted yet, grey-blue is lost.</figcaption></figure>
+  <ul>
+    <li><b>🔥 Hot</b> means lots of recent activity. <b>🥶 Getting cold</b> means none for a while. You choose the numbers in Settings.</li>
+    <li><b>Hover</b> over a company for its owner, deal and latest activity. <b>Click</b> to open it in HubSpot.</li>
+    <li><b>Drag</b> a company to change its rank. Number 1 is the one you most want to win.</li>
+    <li>Press <b>Won</b> or <b>Lost</b> at the top to see why deals were won and lost. If HubSpot doesn't say why, Harpoon asks the deal's owner.</li>
+    <li>The <b>ship's log</b> lists the latest emails, calls, meetings and marketing activity.</li>
+    <li>The board refreshes by itself. Press <b>↻ Refresh</b> to update it now.</li>
+  </ul>
+
+  <h2>What Harpoon reads from HubSpot</h2>
+  <div class="wide"><table>
+    <tr><th>HubSpot</th><th>What Harpoon uses it for</th></tr>
+    <tr><td>Companies</td><td>Name, website, owner, lifecycle stage and last contact</td></tr>
+    <tr><td>Deals</td><td>Stage, value, owner, close date, whether it's won or lost, and the reason if there is one</td></tr>
+    <tr><td>Owners</td><td>The name of who's responsible</td></tr>
+    <tr><td>Emails, calls and meetings</td><td>How many, when, and who logged them. Never what they say</td></tr>
+    <tr><td>Contacts</td><td>First name, last initial and recent marketing activity: forms, marketing emails, ad clicks, social clicks and website visits. Also your teammates' job titles, matched by email, to choose their picture</td></tr>
+  </table></div>
+  <p>It only goes one way, from HubSpot to Harpoon.</p>
+
+  <h2>Disconnect or remove Harpoon</h2>
+  <ul>
+    <li><b>Disconnect HubSpot:</b> in Harpoon, open <b>Settings</b>, then <b>Connections</b> and <b>HubSpot</b>, and press <b>Disconnect</b>. The board stops updating and the saved HubSpot data is deleted from your browser. Your list of company names stays in case you reconnect.</li>
+    <li><b>Unlink Claude:</b> in <b>Settings</b>, then <b>Connections</b> and <b>Claude</b>, press <b>Disconnect</b>. The online copy of your board is deleted. Then remove Harpoon from your connectors in Claude.</li>
+    <li><b>Remove it from HubSpot:</b> in HubSpot, open <b>Settings</b>, then <b>Integrations</b>, then <b>Connected apps</b>, and uninstall Harpoon.</li>
+    <li><b>Remove it from Chrome:</b> right-click the whale and choose <b>Remove from Chrome</b>. This deletes everything Harpoon stored in Chrome. If Claude is linked, disconnect it first.</li>
+  </ul>
+  <p>Nothing in HubSpot changes when you disconnect or remove Harpoon.</p>
+
+  <h2>Need a hand?</h2>
+  <p><a href="https://github.com/georgepohl2-design/harpoon-for-hubspot-sales/issues">Send us a message on GitHub</a>, or use Help and feedback in Harpoon's Settings.</p>
+
+  <footer>Made by the gull. Harpoon is an independent project. It isn't made or endorsed by HubSpot, Slack or Anthropic. <br><a href="../guide/">Set-up guide</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a></footer>
+</main>
+</body>
+</html>

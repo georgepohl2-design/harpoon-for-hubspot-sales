@@ -32,7 +32,7 @@
 const src = document.getElementById('src');
 src.addEventListener('load', () => setTimeout(() => {
   const d = src.contentDocument;
-  d.getElementById('shareBtn').click();
+  d.getElementById('shareBtn').click(); d.querySelector('#msgTabs [data-msg=status]').click();
   setTimeout(() => { document.getElementById('shot').src = d.getElementById('snapCanvas').toDataURL('image/png'); document.title = 'ready'; }, 1500);
 }, 2500));
 </script>
